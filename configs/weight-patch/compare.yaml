@@ -1,0 +1,21 @@
+task: compare-patches
+gate: configs/weight-patch/gate.yaml
+currency: USD
+output_dir: outputs/weight-patch/comparison
+# Replace the example durations and costs with measurements for every attempt.
+candidates:
+  - method: prompt
+    attempts:
+      - report: outputs/weight-patch/served-prompt/report.json
+        elapsed_seconds: 1
+        cost: 0
+  - method: lora
+    attempts:
+      - report: outputs/weight-patch/served-lora/report.json
+        elapsed_seconds: 1
+        cost: 0
+  - method: weight_patch
+    attempts:
+      - report: outputs/weight-patch/served-patch/report.json
+        elapsed_seconds: 1
+        cost: 0

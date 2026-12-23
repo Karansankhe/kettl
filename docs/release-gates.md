@@ -22,8 +22,9 @@ equal, for example the split digest, scoring protocol, inference settings,
 and hardware. For latency or memory gates, record and match the same
 measurement protocol and runtime settings. Reports supply the measurements.
 
-`min` and `max` set inclusive absolute limits. `max_drop` limits baseline
-minus candidate and `max_increase` limits candidate minus baseline. Both use
+`min` and `max` set inclusive absolute limits. `min_gain` requires an
+improvement of candidate minus baseline. `max_drop` limits baseline
+minus candidate and `max_increase` limits candidate minus baseline. These use
 the metric's native units. For example, an accuracy loss of one percentage
 point uses `0.01`, and a p95 increase of 25 milliseconds uses `25` when the
 report metric is in milliseconds.

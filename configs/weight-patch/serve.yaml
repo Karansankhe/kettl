@@ -1,0 +1,8 @@
+task: serve
+engine: llama.cpp
+model: outputs/weight-patch/export-patch/model-Q4_K_M.gguf
+alias: banking77-patch
+port: 8080
+context_size: 2048
+gpu_layers: 0
+# Pin gguf_sha256 to the corresponding artifact digest when promoting a candidate.

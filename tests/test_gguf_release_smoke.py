@@ -31,7 +31,7 @@ def _launch_and_score(artifact, path, digest, bundle, suite, output, tmp_path):
     base_url = f"http://127.0.0.1:{port}"
     config = ServeConfig(task="serve", engine="llama.cpp", model=str(path), alias=alias,
                          port=port, gpu_layers=0, context_size=512, gguf_sha256=digest)
-    log_path = tmp_path / f"server-{artifact}.log"
+    log_path = tmp_path / f"server-{output.name}.log"
     with log_path.open("wb") as log:
         process = subprocess.Popen(serving_command(config), stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -64,9 +64,31 @@ def _launch_and_score(artifact, path, digest, bundle, suite, output, tmp_path):
 def test_export_quantize_serve_score_and_gate(tmp_path):
     import torch
     from peft import LoraConfig, get_peft_model
+    from safetensors.torch import save_file
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    from kettl.config.patches import PatchConfig
+    from kettl.patches.checkpoint import checkpoint_fingerprint
+    from kettl.patches.workflow import apply_patch
+    from kettl.trainers.provenance import fingerprint
+
     model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    local_base = tmp_path / "local-base"
+    model.save_pretrained(local_base, safe_serialization=True)
+    tokenizer.save_pretrained(local_base)
+    patch = tmp_path / "external-patch"
+    patch.mkdir()
+    payload = patch / "tensors.safetensors"
+    name = "model.layers.0.self_attn.q_proj.weight"
+    save_file({name: torch.full_like(model.state_dict()[name], 0.0001)}, str(payload))
+    (patch / "manifest.json").write_text(json.dumps({
+        "schema_version": 1, "base_sha256": checkpoint_fingerprint(local_base),
+        "tensors_sha256": fingerprint(payload), "operation": "add",
+        "provenance": {"editor": "fixture", "objective": "verify direct-edit interoperability"},
+    }))
+    patched = tmp_path / "patched"
+    apply_patch(PatchConfig(task="patch", base=str(local_base), patch=str(patch), output_dir=str(patched)))
     adapter = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", r=4, revision=REVISION))
     with torch.no_grad():
         for name, parameter in adapter.named_parameters():
@@ -74,7 +96,7 @@ def test_export_quantize_serve_score_and_gate(tmp_path):
                 parameter.fill_(0.001)
     seed_adapter = tmp_path / "adapter"
     adapter.save_pretrained(seed_adapter)
-    AutoTokenizer.from_pretrained(MODEL, revision=REVISION).save_pretrained(seed_adapter)
+    tokenizer.save_pretrained(seed_adapter)
     del model, adapter
     bundle = tmp_path / "bundle"
     result = export_artifact(ExportConfig(
@@ -103,8 +125,28 @@ def test_export_quantize_serve_score_and_gate(tmp_path):
         rules=[GateRule(metric="results.served.score", op="min", limit=0)],
     ))
     assert gate["passed"]
+    patch_bundle = tmp_path / "patch-bundle"
+    patch_export = export_artifact(ExportConfig(
+        task="export", checkpoint=str(patched), base_model=str(local_base),
+        converter=os.environ["KETTL_GGUF_CONVERTER"], converter_python=os.environ.get("KETTL_GGUF_CONVERTER_PYTHON"),
+        quantizer=os.environ["KETTL_GGUF_QUANTIZER"], output_dir=str(patch_bundle),
+    ))
+    patch_digest = patch_export["artifacts"]["gguf_quantized"]["sha256"]
+    patch_path = patch_bundle / "model-Q4_K_M.gguf"
+    patch_report = _launch_and_score(
+        "gguf_quantized", patch_path, patch_digest, patch_bundle, suite, tmp_path / "patched-validation", tmp_path,
+    )
+    assert patch_report["export_source"]["kind"] == "weight_patch"
+    assert check_release(CheckConfig(
+        task="check", report=str(tmp_path / "patched-validation/report.json"),
+        expected={"endpoint.expected_artifact_sha256": patch_digest, "export_source.kind": "weight_patch"},
+        rules=[GateRule(metric="results.served.score", op="min", limit=0)],
+    ))["passed"]
     comparison = {
         name: {**reports[name]["results"]["served"], "artifact_bytes": path.stat().st_size}
         for name, path in versions.items()
+    }
+    comparison["patched_gguf_quantized"] = {
+        **patch_report["results"]["served"], "artifact_bytes": patch_path.stat().st_size,
     }
     (tmp_path / "gguf-comparison.json").write_text(json.dumps(comparison, indent=2), encoding="utf-8")

@@ -10,8 +10,10 @@ import yaml
 from .config import load_config
 from .core import BaseInferenceEngine
 from .diagnostics import observe
+from .patch_commands import app as patch_app
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
+app.add_typer(patch_app, name="patch")
 
 def _show_version(value: bool) -> None:
     if value:

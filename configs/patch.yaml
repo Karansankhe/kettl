@@ -1,0 +1,4 @@
+task: patch
+base: outputs/base-model
+patch: patches/candidate-01
+output_dir: outputs/patched-candidate-01

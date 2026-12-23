@@ -9,12 +9,12 @@ ReportPath = Annotated[str, Field(pattern=r"^[^.]+(?:\.[^.]+)*$")]
 
 class GateRule(Config):
     metric: ReportPath
-    op: Literal["min", "max", "max_drop", "max_increase"]
+    op: Literal["min", "max", "min_gain", "max_drop", "max_increase"]
     limit: FiniteFloat
 
     @model_validator(mode="after")
     def validate_limit(self) -> "GateRule":
-        if self.op in {"max_drop", "max_increase"} and self.limit < 0:
+        if self.op in {"min_gain", "max_drop", "max_increase"} and self.limit < 0:
             raise ValueError("Regression limits must be nonnegative.")
         return self
 
@@ -30,7 +30,7 @@ class CheckConfig(Config):
 
     @model_validator(mode="after")
     def validate_baseline(self) -> "CheckConfig":
-        compares = any(rule.op in {"max_drop", "max_increase"} for rule in self.rules)
+        compares = any(rule.op in {"min_gain", "max_drop", "max_increase"} for rule in self.rules)
         if compares and (self.baseline is None or not self.match):
             raise ValueError("Regression rules require a baseline and explicit match fields.")
         if not compares and (self.baseline is not None or self.match):

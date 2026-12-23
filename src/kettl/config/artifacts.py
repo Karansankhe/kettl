@@ -10,7 +10,9 @@ Commit = Annotated[str, Field(pattern=r"^[0-9a-fA-F]{40}$")]
 
 class ExportConfig(Config):
     task: Literal["export"]
-    adapter: str
+    adapter: str | None = None
+    checkpoint: str | None = None
+    base_model: str | None = None
     base_revision: Commit | None = None
     converter: str
     converter_python: str | None = None
@@ -18,6 +20,14 @@ class ExportConfig(Config):
     quantization: Literal["Q4_K_M", "Q5_K_M", "Q8_0"] = "Q4_K_M"
     timeout_seconds: PositiveInt = 1800
     output_dir: str
+
+    @model_validator(mode="after")
+    def validate_source(self) -> "ExportConfig":
+        if (self.adapter is None) == (self.checkpoint is None):
+            raise ValueError("Specify exactly one export source: adapter or checkpoint.")
+        if (self.checkpoint is not None) != (self.base_model is not None):
+            raise ValueError("Specify base_model for a full checkpoint export.")
+        return self
 
 
 class ValidateArtifactsConfig(Config):
@@ -28,6 +38,8 @@ class ValidateArtifactsConfig(Config):
     metric: Literal["exact_match", "label_exact_match", "json_schema"] = "exact_match"
     schema_file: str | None = None
     labels_file: str | None = None
+    slices_file: str | None = None
+    prompt_prefix: str | None = None
     output_dir: str
     max_records: PositiveInt = 1000
     max_input_chars: PositiveInt = 8192

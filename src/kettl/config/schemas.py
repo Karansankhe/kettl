@@ -9,6 +9,7 @@ from .artifacts import ExportConfig, ValidateArtifactsConfig
 from .endpoints import ChatEndpointConfig
 from .gates import CheckConfig
 from .improve import ImproveConfig
+from .patches import PatchCompareConfig, PatchConfig
 from .training_data import TrainingDataConfig
 from .workflows import BenchmarkConfig, CurateConfig, ToolSynthConfig
 
@@ -183,6 +184,6 @@ class DeployConfig(Config):
 TaskConfig = Annotated[
     TrainConfig | EvalConfig | InferConfig | SynthConfig | ServeConfig | DeployConfig
     | BenchmarkConfig | CheckConfig | CurateConfig | ExportConfig | ImproveConfig | LaunchConfig | ToolSynthConfig
-    | ValidateArtifactsConfig,
+    | PatchCompareConfig | PatchConfig | ValidateArtifactsConfig,
     Field(discriminator="task"),
 ]

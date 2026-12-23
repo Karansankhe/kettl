@@ -63,5 +63,20 @@ def prepare_suite(config: ValidateArtifactsConfig, work: Path) -> tuple[dict, se
                                     allow_nan=False, ensure_ascii=False) + "\n")
     if not seen:
         raise ValueError("The held-out suite is empty.")
-    return {"dataset_sha256": dataset_digest, "labels_sha256": labels_digest,
-            "schema_sha256": schema_digest, "rows": len(seen)}, labels
+    suite = {"dataset_sha256": dataset_digest, "labels_sha256": labels_digest,
+             "schema_sha256": schema_digest, "rows": len(seen)}
+    if config.slices_file is not None:
+        path = work / "slices.json"
+        suite["slices_sha256"] = _capture(config.slices_file, path)
+        slices = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(slices, dict) or set(slices) != {"target", "unrelated"}:
+            raise ValueError("slices_file must contain target and unrelated arrays of held-out row IDs.")
+        assigned = set()
+        for name, ids in slices.items():
+            if (not isinstance(ids, list) or not ids or any(not isinstance(row_id, str) for row_id in ids)
+                    or len(set(ids)) != len(ids) or assigned.intersection(ids)):
+                raise ValueError(f"Slice {name} must be nonempty and use unique, disjoint row IDs.")
+            assigned.update(ids)
+        if assigned != seen:
+            raise ValueError("Slices must cover every held-out row exactly once.")
+    return suite, labels

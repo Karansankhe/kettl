@@ -1,0 +1,7 @@
+task: export
+checkpoint: outputs/patched-candidate-01
+base_model: outputs/base-model
+converter: /opt/llama.cpp/convert_hf_to_gguf.py
+quantizer: /opt/llama.cpp/build/bin/llama-quantize
+quantization: Q4_K_M
+output_dir: outputs/weight-patch/export-patch

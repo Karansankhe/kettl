@@ -1,0 +1,14 @@
+task: validate-artifacts
+bundle: outputs/weight-patch/export-patch
+dataset: data/banking77/test.jsonl
+labels_file: data/banking77/labels.json
+slices_file: data/banking77/slices.json
+metric: label_exact_match
+output_dir: outputs/weight-patch/served-patch
+endpoint_only: true
+max_new_tokens: 16
+endpoint:
+  base_url: http://127.0.0.1:8080/v1
+  model: banking77-patch
+  artifact: gguf_quantized
+  runtime_profile: banking77-llama-server-cpu-2048

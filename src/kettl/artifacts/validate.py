@@ -1,4 +1,3 @@
-import csv
 import gc
 import json
 import math
@@ -20,21 +19,23 @@ from ..inference.gguf import GGUFEngine
 from ..inference.local import TransformersEngine
 from ..inference.remote import CompletionEndpointEngine
 from ..trainers.provenance import fingerprint
+from .evaluation_report import base_identity, publish_report, request_metadata, score_slices
 from .inspection import inspect_artifacts
 from .files import publish_bundle
 from .suite import normalized_label, prepare_suite
 
 
 class _TimedEngine(BaseInferenceEngine):
-    def __init__(self, engine: BaseInferenceEngine, labels: set[str]) -> None:
+    def __init__(self, engine: BaseInferenceEngine, labels: set[str], prefix: str | None) -> None:
         self.engine = engine
         self.labels = labels
+        self.prefix = prefix
         self.latencies: list[float] = []
         self.invalid = 0
 
     def generate(self, prompt: str) -> str:
         before = perf_counter()
-        output = self.engine.generate(prompt)
+        output = self.engine.generate(f"{self.prefix}\n\n{prompt}" if self.prefix else prompt)
         self.latencies.append((perf_counter() - before) * 1000)
         self.invalid += int(bool(self.labels) and normalized_label(output) not in self.labels)
         return output
@@ -101,12 +102,14 @@ def _measure(name: str, config: ValidateArtifactsConfig, work: Path, output: Pat
     started = perf_counter()
     with _engine(name, manifest, files, config) as engine:
         load_seconds = perf_counter() - started
-        timed = _TimedEngine(engine, labels)
+        timed = _TimedEngine(engine, labels, config.prompt_prefix)
         evaluator = EvaluationRunner(EvalConfig(
             task="eval", dataset=str(work / "suite.jsonl"), metric=metric,
             max_records=config.max_records, predictions_file=str(output / f"{name}.jsonl"),
         ), metrics, prediction_engine=timed)
         result = evaluator.evaluate()
+        slices = (score_slices(work, output / f"{name}.jsonl", evaluator.score, labels, config.metric)
+                  if config.slices_file is not None else None)
         latencies, invalid = timed.latencies, timed.invalid
         del evaluator, timed
     del engine
@@ -121,7 +124,7 @@ def _measure(name: str, config: ValidateArtifactsConfig, work: Path, output: Pat
             "rows": result["count"], "score": result["score"], "invalid_rate": invalid_rate,
             "load_seconds": None if name == "served" else load_seconds, "first_prediction_ms": latencies[0],
             "p95_prediction_ms": warm[math.ceil(0.95 * len(warm)) - 1] if warm else None,
-            "prediction_seconds": sum(latencies) / 1000}
+            "prediction_seconds": sum(latencies) / 1000, **({"slices": slices} if slices is not None else {})}
 
 
 @contextmanager
@@ -149,6 +152,7 @@ def _runtime(config: ValidateArtifactsConfig):
 
 
 def validate_artifacts(config: ValidateArtifactsConfig) -> dict:
+    started = perf_counter()
     source = Path(config.bundle)
     manifest_digest = fingerprint(source / "manifest.json")
     selected = config.endpoint.artifact if config.endpoint_only and config.endpoint is not None else None
@@ -180,17 +184,8 @@ def validate_artifacts(config: ValidateArtifactsConfig) -> dict:
                 "protocol": "artifact-validation-v1", "suite": suite, "metric": config.metric,
                 "export_manifest_sha256": manifest_digest,
                 "quantization": manifest["quantization"], "results": results, "runtime": runtime,
+                "export_source": manifest.get("source"), "base_identity": base_identity(manifest["base"]),
+                "elapsed_seconds": perf_counter() - started, **request_metadata(config, manifest),
             }
-            if config.endpoint is not None:
-                report["endpoint"] = {
-                    "model": config.endpoint.model, "reported_model": config.endpoint.reported_model or config.endpoint.model,
-                    "expected_artifact": config.endpoint.artifact,
-                    "expected_artifact_sha256": manifest["artifacts"][config.endpoint.artifact]["sha256"],
-                    "runtime_profile": config.endpoint.runtime_profile,
-                }
-            (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-            with (output / "results.csv").open("w", encoding="utf-8", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=["artifact", *next(iter(results.values()))])
-                writer.writeheader()
-                writer.writerows({"artifact": name, **metrics} for name, metrics in results.items())
+            publish_report(output, report)
     return {"output_dir": config.output_dir, **report}

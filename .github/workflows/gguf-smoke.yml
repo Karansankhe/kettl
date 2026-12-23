@@ -46,6 +46,7 @@ jobs:
           if-no-files-found: ignore
           path: |
             gguf-smoke-output/*/bundle/manifest.json
+            gguf-smoke-output/*/patch-bundle/manifest.json
             gguf-smoke-output/*/server-*.log
             gguf-smoke-output/*/*-validation/report.json
             gguf-smoke-output/*/gguf-comparison.json

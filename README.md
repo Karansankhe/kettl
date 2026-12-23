@@ -42,6 +42,7 @@ Training publishes verified artifacts after a CPU reload check and records a run
 ## Documentation
 
 - [Operator playbook](https://github.com/Karansankhe/kettl/blob/main/docs/PLAYBOOK.md)
+- [Weight patch inspection and application](docs/weight-patches.md)
 - [Model recipe catalog](docs/model-recipes.md)
 - [Distributed training](docs/distributed-training.md)
 - [Text pre-training (continued or from scratch)](https://github.com/Karansankhe/kettl/blob/main/docs/pretraining.md)

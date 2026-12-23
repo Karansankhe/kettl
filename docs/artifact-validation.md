@@ -1,7 +1,10 @@
 # Export and validate a production artifact
 
-Kettl exports causal text PEFT LoRA checkpoints to a merged Transformers
-checkpoint, an F16 GGUF reference, and a quantized GGUF deployment candidate.
+Kettl exports causal text PEFT LoRA adapters and local full checkpoints to
+a Transformers checkpoint, an F16 GGUF reference, and a quantized GGUF
+deployment candidate. Full-checkpoint export uses `checkpoint` and an
+explicit `base_model`. See [the weight patch workflow](weight-patches.md)
+for a patched checkpoint and a sliced release gate.
 Use a pinned [llama.cpp checkout](https://github.com/ggml-org/llama.cpp),
 its Python converter with its dependencies installed, and the corresponding
 [llama-quantize executable](https://github.com/ggml-org/llama.cpp/tree/master/tools/quantize).
