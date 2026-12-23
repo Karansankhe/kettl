@@ -1,0 +1,7 @@
+task: train
+method: dpo
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: configs/tiny-dpo.jsonl
+adapter: lora
+use_cpu: true
+output_dir: outputs/dpo

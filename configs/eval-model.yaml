@@ -1,0 +1,7 @@
+task: eval
+dataset: configs/tiny-model-eval.jsonl
+metric: exact_match
+prediction_model:
+  model: hf-internal-testing/tiny-random-LlamaForCausalLM
+  max_new_tokens: 8
+error_policy: skip

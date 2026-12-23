@@ -1,0 +1,10 @@
+task: synth-tools
+model: Qwen/Qwen2.5-0.5B-Instruct
+chat: true
+turns:
+  - user: "Add 2 and 3."
+    tool: {name: add, left: 2, right: 3}
+  - user: "Now uppercase the word five."
+    tool: {name: uppercase, text: five}
+count: 2
+output_file: outputs/tool-conversations.jsonl

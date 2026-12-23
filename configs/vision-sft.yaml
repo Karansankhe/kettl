@@ -1,0 +1,6 @@
+task: train
+method: sft
+modality: vision
+model: HuggingFaceTB/SmolVLM-256M-Instruct
+dataset: configs/tiny-vision.jsonl
+output_dir: outputs/vision-sft

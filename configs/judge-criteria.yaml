@@ -1,0 +1,11 @@
+task: eval
+dataset: configs/tiny-eval.jsonl
+metric: llm_judge
+judge:
+  model: Qwen/Qwen2.5-0.5B-Instruct
+  chat: true
+  max_new_tokens: 8
+  criteria:
+    correctness: Pass if the prediction is semantically equivalent to the reference.
+    brevity: Pass if the prediction is concise.
+error_policy: skip

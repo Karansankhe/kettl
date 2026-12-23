@@ -1,0 +1,6 @@
+task: curate
+dataset: outputs/tool-conversations.jsonl
+output_file: outputs/curated-conversations.jsonl
+required_fields: [messages]
+deduplicate: true
+schema_file: configs/conversation-schema.json

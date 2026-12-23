@@ -1,0 +1,6 @@
+task: benchmark
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+tasks: [arc_easy]
+device: cpu
+limit: 2
+output_dir: outputs/benchmark

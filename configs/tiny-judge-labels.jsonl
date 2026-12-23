@@ -1,0 +1,2 @@
+{"prompt":"What is two plus two?","prediction":"Four.","human_labels":{"accuracy":1,"brevity":1}}
+{"prompt":"What is two plus two?","prediction":"It is five.","human_labels":{"accuracy":0,"brevity":1}}

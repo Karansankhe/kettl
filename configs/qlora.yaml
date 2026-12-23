@@ -1,0 +1,6 @@
+task: train
+method: sft
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: configs/tiny-train.jsonl
+adapter: qlora
+output_dir: outputs/qlora

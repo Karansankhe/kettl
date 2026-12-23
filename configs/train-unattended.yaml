@@ -1,0 +1,11 @@
+task: train
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: configs/tiny-train.jsonl
+method: sft
+adapter: lora
+use_cpu: true
+seed: 42
+max_records: 100
+max_steps: 8
+save_steps: 2
+output_dir: outputs/unattended

@@ -1,0 +1,5 @@
+task: synth
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+prompt: "Generate an arithmetic question."
+count: 3
+temperature: 0.8

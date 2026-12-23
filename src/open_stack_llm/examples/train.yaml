@@ -1,0 +1,6 @@
+task: train
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: tiny-train.jsonl
+method: sft
+adapter: lora
+use_cpu: true

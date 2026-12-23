@@ -1,0 +1,6 @@
+task: infer
+model: Qwen/Qwen2.5-0.5B-Instruct
+prompt: "What is 2 + 2?"
+max_new_tokens: 32
+endpoint:
+  base_url: http://127.0.0.1:8000/v1

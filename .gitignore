@@ -1,0 +1,42 @@
+# Environments & caches
+.venv/
+__pycache__/
+.pytest_cache/
+.uv-cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python artifacts & coverage
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Project outputs & ML artifacts
+outputs/
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.bin
+*.ckpt
+wandb/
+mlruns/
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

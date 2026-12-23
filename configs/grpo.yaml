@@ -1,0 +1,8 @@
+task: train
+method: grpo
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: configs/tiny-model-eval.jsonl
+use_cpu: true
+grpo_generations: 2
+grpo_max_completion_length: 8
+output_dir: outputs/grpo

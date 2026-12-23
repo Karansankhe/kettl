@@ -1,0 +1,8 @@
+task: infer
+model: gpt-4o-mini
+prompt: "What is 2 + 2?"
+max_new_tokens: 32
+endpoint:
+  base_url: https://api.openai.com/v1
+  api_key_env: OPENAI_API_KEY
+  token_limit_field: max_completion_tokens

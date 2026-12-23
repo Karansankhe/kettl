@@ -1,0 +1,3 @@
+task: eval
+dataset: tiny-eval.jsonl
+metric: exact_match

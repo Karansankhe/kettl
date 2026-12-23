@@ -1,0 +1,11 @@
+task: deploy
+name: open-stack-example
+model: Qwen/Qwen2.5-0.5B-Instruct
+accelerator: gpu
+vendor: aws
+region: us-east-1
+# Verify the instance type and size are available to your account before applying.
+instance_type: nvidia-a10g
+instance_size: x1
+min_replica: 0
+max_replica: 1

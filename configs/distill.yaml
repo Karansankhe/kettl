@@ -1,0 +1,11 @@
+task: train
+method: distill
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: configs/tiny-model-eval.jsonl
+use_cpu: true
+teacher:
+  model: Qwen/Qwen2.5-0.5B-Instruct
+  device: cpu
+  chat: true
+  max_new_tokens: 32
+output_dir: outputs/distill
