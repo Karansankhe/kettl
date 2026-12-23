@@ -1,16 +1,20 @@
 # kettl
 
-kettl is a Python library and YAML-driven CLI for local text-model
-training, inference, evaluation, and synthetic data generation.
+[![PyPI](https://img.shields.io/pypi/v/kettl)](https://pypi.org/project/kettl/)
+[![Python](https://img.shields.io/pypi/pyversions/kettl)](https://pypi.org/project/kettl/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/Karansankhe/kettl/blob/main/LICENSE)
+[![CI](https://github.com/Karansankhe/kettl/actions/workflows/cpu-lifecycle.yml/badge.svg)](https://github.com/Karansankhe/kettl/actions/workflows/cpu-lifecycle.yml)
 
-[kettl operator playbook](https://github.com/Karansankhe/Open-stack/blob/main/docs/PLAYBOOK.md) covers architecture, configuration, workflows, and recovery.
+**kettl** is a Python library and YAML-driven CLI for the full local LLM lifecycle—synthesis, curation, pre-training, fine-tuning (LoRA, QLoRA, DPO, GRPO, distillation, vision SFT), evaluation, inference, and serving—wrapped around Hugging Face `transformers`, `trl`, `peft`, and `datasets`.
 
-## Install and try it
+Start with the [kettl operator playbook](https://github.com/Karansankhe/kettl/blob/main/docs/PLAYBOOK.md) for architecture, configuration, workflows, and recovery.
 
-Install the built wheel or install from this checkout using Python 3.10 or newer.
+## Install and quickstart
+
+Requires Python 3.10 or newer.
 
 ```sh
-python -m pip install .
+python -m pip install kettl==1.0.0rc1   # current release candidate on PyPI
 kettl --version
 kettl init quickstart
 cd quickstart
@@ -18,46 +22,40 @@ kettl eval -c eval.yaml
 kettl train -c train.yaml --dry-run
 ```
 
-If you have a wheel, pass its path to `python -m pip install` in place of
-`.`. The installed wheel includes the starter files, so the quickstart can
-run outside this repository. Its evaluation scores two local predictions
-and prints a score of 0.5. The training dry run requires no model download.
+Or install from this checkout (`python -m pip install .`). Optional extras:
+- Vision SFT: `python -m pip install "kettl[vision]"` (or `".[vision]"` from checkout)
+- CUDA QLoRA: `python -m pip install "kettl[qlora]"` (requires CUDA-enabled PyTorch and GPU)
 
-Training, generation, and judge backends are included in the standard
-install. For QLoRA, install `python -m pip install ".[qlora]"` from the
-checkout and supply a compatible CUDA-enabled environment.
+The starter files bundled in the wheel work outside this repository. `eval` scores two local predictions and prints `0.5`; `train --dry-run` validates YAML with no model download.
 
 ## Run a workflow
 
-| Task | Command inside the quickstart directory |
+| Task | Command inside `quickstart/` |
 | --- | --- |
 | SFT with LoRA | `kettl train -c train.yaml` |
 | Local inference | `kettl infer -c infer.yaml` |
-| Synthesis | `kettl synth -c synth.yaml` |
-| Evaluation | `kettl eval -c eval.yaml` |
+| Synthetic data generation | `kettl synth -c synth.yaml` |
+| Deterministic evaluation | `kettl eval -c eval.yaml` |
 
-The tiny model in the starter recipes is for interoperability checks.
-Model commands may download weights on their first run. Choose a fresh
-training output directory for each run. Training publishes the artifact
-after a CPU reload check and records a run manifest.
+Training publishes verified artifacts after a CPU reload check and records a run manifest. Use a fresh output directory for each training run.
 
-- [DPO, QLoRA, and model judging](https://github.com/Karansankhe/Open-stack/blob/main/advanced.md)
-- [Vision training, GRPO, distillation, benchmarks, and curation](https://github.com/Karansankhe/Open-stack/blob/main/docs/advanced-workflows.md)
-- [Extended lifecycle workflows](https://github.com/Karansankhe/Open-stack/blob/main/docs/lifecycle.md)
-- [Serving and managed endpoints](https://github.com/Karansankhe/Open-stack/blob/main/docs/serving.md)
-- [Unattended operation and recovery](https://github.com/Karansankhe/Open-stack/blob/main/docs/unattended.md)
-- [High-level design](https://github.com/Karansankhe/Open-stack/blob/main/docs/HLD.md) and [low-level design](https://github.com/Karansankhe/Open-stack/blob/main/docs/LLD.md)
-- [Contributing](https://github.com/Karansankhe/Open-stack/blob/main/CONTRIBUTING.md), [security](https://github.com/Karansankhe/Open-stack/blob/main/SECURITY.md), and [releases](https://github.com/Karansankhe/Open-stack/blob/main/docs/releases.md)
+## Documentation
 
-Python applications can validate a task config with
-`from kettl import load_config`. The previous `mycli` command
-continues to work as an alias.
+- [Operator playbook](https://github.com/Karansankhe/kettl/blob/main/docs/PLAYBOOK.md)
+- [Text pre-training (continued or from scratch)](https://github.com/Karansankhe/kettl/blob/main/docs/pretraining.md)
+- [DPO, QLoRA, and model judging](https://github.com/Karansankhe/kettl/blob/main/advanced.md)
+- [Vision training, GRPO, distillation, benchmarks, and curation](https://github.com/Karansankhe/kettl/blob/main/docs/advanced-workflows.md)
+- [Extended lifecycle workflows](https://github.com/Karansankhe/kettl/blob/main/docs/lifecycle.md)
+- [Serving and managed endpoints](https://github.com/Karansankhe/kettl/blob/main/docs/serving.md)
+- [Unattended operation and recovery](https://github.com/Karansankhe/kettl/blob/main/docs/unattended.md)
+- [High-level design](https://github.com/Karansankhe/kettl/blob/main/docs/HLD.md) and [low-level design](https://github.com/Karansankhe/kettl/blob/main/docs/LLD.md)
+- [Contributing](https://github.com/Karansankhe/kettl/blob/main/CONTRIBUTING.md), [security](https://github.com/Karansankhe/kettl/blob/main/SECURITY.md), and [releases](https://github.com/Karansankhe/kettl/blob/main/docs/releases.md)
 
-[Text pre-training guide](docs/pretraining.md) covers continuing from a checkpoint or training a randomly initialized model on raw text.
+Python applications can validate a task config with `from kettl import load_config`. The previous `mycli` command continues to work as an alias.
 
 ## Colab cookbooks
 
-Run end-to-end Kettl recipes on a free Colab T4 GPU (zero-shot vs. LoRA SFT vs. TF-IDF baseline). See the [Colab cookbooks guide](https://github.com/Karansankhe/kettl/blob/main/colab-cookbooks/README.md) for protocol details and CPU references.
+Run end-to-end kettl recipes on a free Colab T4 GPU (zero-shot vs. LoRA SFT vs. TF-IDF baseline). See the [Colab cookbooks guide](https://github.com/Karansankhe/kettl/blob/main/colab-cookbooks/README.md) for protocol details and CPU references.
 
 | Cookbook | Task | Dataset |
 | --- | --- | --- |
@@ -71,8 +69,6 @@ docker build -t kettl .
 docker run --rm kettl --version
 ```
 
-The image targets Linux CPU workloads and runs as a non-root user. To export recipes or
-consume local configs, mount a working directory with permissions for the
-container user. See the [release guide](https://github.com/Karansankhe/Open-stack/blob/main/docs/releases.md) for verification.
+The image targets Linux CPU workloads and runs as a non-root user. Mount a writable working directory to export recipes or consume local configs. See the [release guide](https://github.com/Karansankhe/kettl/blob/main/docs/releases.md) for verification.
 
-Licensed under [Apache-2.0](https://github.com/Karansankhe/Open-stack/blob/main/LICENSE).
+Licensed under [Apache-2.0](https://github.com/Karansankhe/kettl/blob/main/LICENSE).

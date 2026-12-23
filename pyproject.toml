@@ -29,10 +29,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Karansankhe/Open-stack"
-Repository = "https://github.com/Karansankhe/Open-stack"
-Issues = "https://github.com/Karansankhe/Open-stack/issues"
-Changelog = "https://github.com/Karansankhe/Open-stack/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Karansankhe/kettl"
+Repository = "https://github.com/Karansankhe/kettl"
+Issues = "https://github.com/Karansankhe/kettl/issues"
+Changelog = "https://github.com/Karansankhe/kettl/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Compatibility with existing install commands. These backends are now built in.
