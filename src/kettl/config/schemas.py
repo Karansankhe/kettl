@@ -5,6 +5,8 @@ from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 
 from .base import Config, GenerationConfig
+from .gates import CheckConfig
+from .improve import ImproveConfig
 from .workflows import BenchmarkConfig, CurateConfig, ToolSynthConfig
 
 
@@ -72,6 +74,7 @@ class JudgeConfig(GenerationConfig):
 class EvalConfig(Config):
     task: Literal["eval"]
     dataset: str
+    predictions_file: str | None = None
     max_records: PositiveInt | None = None
     metric: str = "exact_match"
     schema_file: str | None = None
@@ -175,6 +178,6 @@ class DeployConfig(Config):
 
 TaskConfig = Annotated[
     TrainConfig | EvalConfig | InferConfig | SynthConfig | ServeConfig | DeployConfig
-    | BenchmarkConfig | CurateConfig | ToolSynthConfig,
+    | BenchmarkConfig | CheckConfig | CurateConfig | ImproveConfig | ToolSynthConfig,
     Field(discriminator="task"),
 ]

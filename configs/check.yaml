@@ -1,0 +1,27 @@
+task: check
+report: candidate/report.json
+baseline: baseline/report.json
+expected:
+  protocol: banking77-single-query-nearest-rank-v1
+  spec.dataset_revision: "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6"
+match:
+  - data_file_sha256.test
+  - spec.max_new_tokens
+  - spec.inference_dtype
+  - gpu
+rules:
+  - metric: quality.kettl_lora.accuracy
+    op: min
+    limit: 0.80
+  - metric: quality.kettl_lora.invalid_rate
+    op: max
+    limit: 0.02
+  - metric: quality.kettl_lora.accuracy
+    op: max_drop
+    limit: 0.01
+  - metric: quality.kettl_lora.p95_prediction_ms
+    op: max_increase
+    limit: 25
+  - metric: quality.kettl_lora.torch_peak_allocated_mib
+    op: max_increase
+    limit: 128

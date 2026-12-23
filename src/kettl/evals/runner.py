@@ -2,12 +2,13 @@ import json
 import math
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from jsonschema.validators import validator_for
 
 from ..config.schemas import EvalConfig
 from ..core import BaseEvaluator
+from ..data_workflows import _atomic_jsonl
 from ..diagnostics import emit
 from ..limits import WorkLimitExceeded, enforce_limit
 from .judge import InvalidJudgeVerdict
@@ -62,6 +63,16 @@ class EvaluationRunner(BaseEvaluator):
         row["prediction"] = self.prediction_engine.generate(prompt)
 
     def evaluate(self) -> dict[str, str | int | float | dict[str, float]]:
+        output = self.config.predictions_file
+        if output is None:
+            return self._evaluate()
+        inputs = [self.config.dataset, self.config.schema_file]
+        if any(path and Path(path).resolve() == Path(output).resolve() for path in inputs):
+            raise ValueError("Use a distinct predictions_file to preserve evaluation inputs.")
+        with _atomic_jsonl(output) as stream:
+            return self._evaluate(stream)
+
+    def _evaluate(self, predictions: TextIO | None = None) -> dict[str, str | int | float | dict[str, float]]:
         total = 0.0
         count = failed = invalid_verdicts = attempted = 0
         criterion_totals: dict[str, float] = {}
@@ -83,6 +94,10 @@ class EvaluationRunner(BaseEvaluator):
                     matches = self._compare_labels(row, criteria or {"rubric": score}) if self.config.calibrate else {}
                     if not math.isfinite(score) or not 0 <= score <= 1:
                         raise ValueError("metric score must be finite and in [0, 1]")
+                    if predictions is not None:
+                        artifact = {key: row[key] for key in ("prediction", "reference") if key in row}
+                        artifact["id"] = row.get("id", str(number))
+                        artifact_line = json.dumps(artifact, ensure_ascii=False, allow_nan=False)
                 except WorkLimitExceeded:
                     raise
                 except (KeyError, TypeError, ValueError, RuntimeError, OSError) as exc:
@@ -94,6 +109,8 @@ class EvaluationRunner(BaseEvaluator):
                         failed += 1
                         continue
                     raise ValueError(f"{path}:{number}: {exc}") from exc
+                if predictions is not None:
+                    predictions.write(artifact_line + "\n")
                 for name, matched in matches.items():
                     agreement[name] = agreement.get(name, 0.0) + matched
                 for name, value in criteria.items():

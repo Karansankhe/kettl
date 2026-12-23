@@ -12,12 +12,10 @@ from .diagnostics import observe
 
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
 
-
 def _show_version(value: bool) -> None:
     if value:
         typer.echo(version("kettl"))
         raise typer.Exit()
-
 
 @app.callback()
 def main(
@@ -27,7 +25,6 @@ def main(
 ) -> None:
     """Run Open Stack lifecycle commands."""
     ctx.obj = events
-
 
 @app.command("init")
 def init(
@@ -43,7 +40,6 @@ def init(
         raise typer.Exit(code=1) from exc
     typer.echo(f"Wrote {count} starter files to {destination}")
 
-
 @app.command("train")
 @app.command("eval")
 @app.command("infer")
@@ -51,6 +47,8 @@ def init(
 @app.command("serve")
 @app.command("deploy")
 @app.command("benchmark")
+@app.command("check")
+@app.command("improve")
 @app.command("curate")
 @app.command("synth-tools")
 def run(
@@ -62,7 +60,6 @@ def run(
     """Run a standalone lifecycle task."""
     with observe(ctx.info_name, bool(ctx.obj)):
         _run_task(ctx.info_name, config, dry_run, interactive)
-
 
 @app.command("recover")
 def recover_output(ctx: typer.Context, output_dir: Annotated[Path, typer.Argument()]) -> None:
@@ -77,7 +74,6 @@ def recover_output(ctx: typer.Context, output_dir: Annotated[Path, typer.Argumen
         raise typer.Exit(code=1) from exc
     typer.echo(json.dumps({"staging": str(staging) if staging is not None else None}))
 
-
 def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> None:
     if interactive and command != "infer":
         raise typer.BadParameter("Interactive mode is available on infer.", param_hint="--interactive")
@@ -91,25 +87,19 @@ def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> N
     if dry_run:
         typer.echo(f"Valid {settings.task} configuration")
         return
-    if settings.task in {"benchmark", "curate", "synth-tools"}:
-        from .data_workflows import curate, synthesize_tools
-        from .evals.benchmark import benchmark
-        from .inference.local import TransformersEngine
+    if settings.task == "check":
+        from .evals.gates import check_release
 
         try:
-            if settings.task == "benchmark":
-                status = benchmark(settings)
-                if status:
-                    raise typer.Exit(code=status)
-                return
-            if settings.task == "curate":
-                report = curate(settings)
-            else:
-                report = synthesize_tools(settings, TransformersEngine(settings))
-        except (OSError, ValueError, RuntimeError) as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(code=1) from exc
-        typer.echo(json.dumps(report, sort_keys=True))
+            report = check_release(settings)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc), param_hint="--config") from exc
+        typer.echo(json.dumps(report, allow_nan=False))
+        raise typer.Exit(code=int(not report["passed"]))
+    if settings.task in {"benchmark", "curate", "improve", "synth-tools"}:
+        from .workflow_commands import run_workflow
+
+        run_workflow(settings)
         return
     if settings.task in {"serve", "deploy"}:
         from .inference.serving import deploy, serve
@@ -174,8 +164,6 @@ def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> N
         typer.echo(message)
         return
 
-
-
 def _interactive_inference(engine: BaseInferenceEngine, skip_errors: bool) -> None:
     while True:
         try:
@@ -191,7 +179,6 @@ def _interactive_inference(engine: BaseInferenceEngine, skip_errors: bool) -> No
                 if not skip_errors:
                     raise
                 typer.echo(f"Prompt failed: {exc}", err=True)
-
 
 if __name__ == "__main__":
     app()

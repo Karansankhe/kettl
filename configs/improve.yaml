@@ -1,0 +1,15 @@
+task: improve
+predictions: kettl_lora.jsonl
+held_out: test.jsonl
+training: train.jsonl
+output_dir: outputs/banking77-improvement
+text_marker: "\nQuery: "
+text_suffix: "\nIntent:"
+max_patterns: 10
+examples_per_label: 4
+# Add a local generation config to draft candidates.
+# generator:
+#   model: Qwen/Qwen2.5-0.5B-Instruct
+#   device: cuda
+#   chat: true
+#   max_new_tokens: 48
