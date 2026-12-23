@@ -3,7 +3,7 @@
 Open Stack is a Python library and YAML-driven CLI for local text-model
 training, inference, evaluation, and synthetic data generation.
 
-[Open Stack operator playbook](docs/PLAYBOOK.md) covers architecture, configuration, workflows, and recovery.
+[Open Stack operator playbook](https://github.com/Karansankhe/Open-stack/blob/main/docs/PLAYBOOK.md) covers architecture, configuration, workflows, and recovery.
 
 ## Install and try it
 
@@ -41,13 +41,13 @@ Model commands may download weights on their first run. Choose a fresh
 training output directory for each run. Training publishes the artifact
 after a CPU reload check and records a run manifest.
 
-- [DPO, QLoRA, and model judging](advanced.md)
-- [Vision training, GRPO, distillation, benchmarks, and curation](docs/advanced-workflows.md)
-- [Extended lifecycle workflows](docs/lifecycle.md)
-- [Serving and managed endpoints](docs/serving.md)
-- [Unattended operation and recovery](docs/unattended.md)
-- [High-level design](docs/HLD.md) and [low-level design](docs/LLD.md)
-- [Contributing](CONTRIBUTING.md), [security](SECURITY.md), and [releases](docs/releases.md)
+- [DPO, QLoRA, and model judging](https://github.com/Karansankhe/Open-stack/blob/main/advanced.md)
+- [Vision training, GRPO, distillation, benchmarks, and curation](https://github.com/Karansankhe/Open-stack/blob/main/docs/advanced-workflows.md)
+- [Extended lifecycle workflows](https://github.com/Karansankhe/Open-stack/blob/main/docs/lifecycle.md)
+- [Serving and managed endpoints](https://github.com/Karansankhe/Open-stack/blob/main/docs/serving.md)
+- [Unattended operation and recovery](https://github.com/Karansankhe/Open-stack/blob/main/docs/unattended.md)
+- [High-level design](https://github.com/Karansankhe/Open-stack/blob/main/docs/HLD.md) and [low-level design](https://github.com/Karansankhe/Open-stack/blob/main/docs/LLD.md)
+- [Contributing](https://github.com/Karansankhe/Open-stack/blob/main/CONTRIBUTING.md), [security](https://github.com/Karansankhe/Open-stack/blob/main/SECURITY.md), and [releases](https://github.com/Karansankhe/Open-stack/blob/main/docs/releases.md)
 
 Python applications can validate a task config with
 `from open_stack_llm import load_config`. The previous `mycli` command
@@ -62,6 +62,6 @@ docker run --rm open-stack-llm --version
 
 The image targets Linux CPU workloads and runs as a non-root user. To export recipes or
 consume local configs, mount a working directory with permissions for the
-container user. See the [release guide](docs/releases.md) for verification.
+container user. See the [release guide](https://github.com/Karansankhe/Open-stack/blob/main/docs/releases.md) for verification.
 
-Licensed under [Apache-2.0](LICENSE).
+Licensed under [Apache-2.0](https://github.com/Karansankhe/Open-stack/blob/main/LICENSE).

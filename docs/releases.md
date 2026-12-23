@@ -5,7 +5,7 @@
 ```sh
 uv sync --locked
 uv build
-uv pip install --reinstall --no-deps dist/open_stack_llm-0.1.0-py3-none-any.whl
+uv pip install --reinstall --no-deps dist/open_stack_llm-1.0.0rc1-py3-none-any.whl
 uv run --no-sync python scripts/check_installed_package.py
 ```
 
@@ -35,5 +35,7 @@ Update the version and changelog together, update `uv.lock`, then validate
 the build under CI before publishing. Download the artifacts from the
 matching tag run. Creating a GitHub release or publishing to a package
 index requires a repository or index account authorized for the project.
-The current workflow uploads CI artifacts. It does not publish to PyPI or
-a container registry.
+The CI workflow uploads CI artifacts. `.github/workflows/publish.yml` publishes
+matching `v*` tag builds to PyPI via Trusted Publishing (using the `pypi`
+GitHub environment) and pushes stable non-prerelease tags to
+`ghcr.io/karansankhe/open-stack-llm`.

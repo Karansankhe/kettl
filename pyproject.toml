@@ -1,13 +1,13 @@
 [project]
 name = "open-stack-llm"
-version = "0.1.0"
+version = "1.0.0rc1"
 description = "YAML-driven local LLM training, inference, synthesis, and evaluation"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 keywords = ["llm", "fine-tuning", "inference", "evaluation"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -27,6 +27,12 @@ dependencies = [
     "transformers>=4.56.1,<4.58",
     "trl>=0.23.1,<0.24",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Karansankhe/Open-stack"
+Repository = "https://github.com/Karansankhe/Open-stack"
+Issues = "https://github.com/Karansankhe/Open-stack/issues"
+Changelog = "https://github.com/Karansankhe/Open-stack/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Compatibility with existing install commands. These backends are now built in.

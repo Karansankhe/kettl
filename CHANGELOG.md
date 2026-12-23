@@ -2,12 +2,14 @@
 
 ## Unreleased
 
-- Add vision SFT, GRPO, response distillation, benchmark integration, judge agreement, tool-use synthesis, and JSONL curation.
+## 1.0.0rc1
 
+- Add vision SFT, GRPO, response distillation, benchmark integration, judge agreement, tool-use synthesis, and JSONL curation.
 - Ship a wheel-based quickstart with bundled recipes and sample data.
 - Add package metadata, a container build, and release artifact checks.
 - Add vLLM and SGLang launch commands, compatible hosted inference, and
   managed Hugging Face endpoint creation.
+- Add PyPI Trusted Publishing and GHCR release workflow.
 
 ## 0.1.0
 
