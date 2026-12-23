@@ -53,6 +53,15 @@ Python applications can validate a task config with
 `from kettl import load_config`. The previous `mycli` command
 continues to work as an alias.
 
+## Colab cookbooks
+
+Run end-to-end Kettl recipes on a free Colab T4 GPU (zero-shot vs. LoRA SFT vs. TF-IDF baseline). See the [Colab cookbooks guide](https://github.com/Karansankhe/kettl/blob/main/colab-cookbooks/README.md) for protocol details and CPU references.
+
+| Cookbook | Task | Dataset |
+| --- | --- | --- |
+| [Banking77 T4](https://colab.research.google.com/github/Karansankhe/kettl/blob/main/colab-cookbooks/banking77_t4.ipynb) | Route support tickets to 77 intents | `PolyAI/banking77` |
+| [IMDb T4](https://colab.research.google.com/github/Karansankhe/kettl/blob/main/colab-cookbooks/imdb_t4.ipynb) | Classify movie review sentiment | `stanfordnlp/imdb` |
+
 ## Container
 
 ```sh
