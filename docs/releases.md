@@ -27,7 +27,7 @@ docker run --rm --entrypoint /bin/sh open-stack-llm -c "open-stack-llm init quic
 ```
 
 The CI container job builds the image and runs this offline evaluation.
-Dependencies are downloaded during the build.
+The image uses CPU-only PyTorch. The build constrains package versions with the project lockfile and downloads dependencies from the package indexes.
 
 ## Publish a release
 

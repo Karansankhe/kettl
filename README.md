@@ -60,7 +60,7 @@ docker build -t open-stack-llm .
 docker run --rm open-stack-llm --version
 ```
 
-The image targets Linux and runs as a non-root user. To export recipes or
+The image targets Linux CPU workloads and runs as a non-root user. To export recipes or
 consume local configs, mount a working directory with permissions for the
 container user. See the [release guide](docs/releases.md) for verification.
 

@@ -1,10 +1,15 @@
 FROM python:3.11-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.9.17 /uv /usr/local/bin/uv
-ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
+ENV UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
 WORKDIR /build
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src/ src/
-RUN uv sync --locked --no-dev --no-editable
+# Keep the package versions constrained by the project lock. Resolve only the
+# dependencies needed by the CPU wheel, without staging the Linux CUDA stack.
+RUN uv export --locked --no-dev --no-emit-project --no-hashes -o /tmp/constraints.txt \
+    && uv venv /opt/venv \
+    && uv pip install --python /opt/venv/bin/python --torch-backend cpu --constraints /tmp/constraints.txt . \
+    && /opt/venv/bin/python -c "import torch; assert torch.version.cuda is None and torch.version.hip is None"
 
 FROM python:3.11-slim
 RUN groupadd --gid 10001 openstack && useradd --uid 10001 --gid 10001 --create-home openstack \
@@ -15,4 +20,3 @@ WORKDIR /workspace
 USER openstack
 ENTRYPOINT ["open-stack-llm"]
 CMD ["--help"]
-
