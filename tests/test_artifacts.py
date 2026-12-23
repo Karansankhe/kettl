@@ -5,11 +5,13 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+import httpx
 from typer.testing import CliRunner
 
 from kettl.artifacts import export, validate
 from kettl.cli import app
 from kettl.config.artifacts import ExportConfig, ValidateArtifactsConfig
+from kettl.config.endpoints import ValidationEndpointConfig
 from kettl.inference.gguf import GGUFEngine
 
 GGUF = b"GGUF" + bytes(32)
@@ -141,6 +143,41 @@ def test_json_schema_checks_decoded_json(tmp_path):
     assert score({"prediction": '{"label":NaN}'}) == 0.0
     assert score({"prediction": '{"label":1e666}'}) == 0.0
     assert score({"prediction": "[] trailing text"}) == 0.0
+
+
+def test_endpoint_only_scores_deployed_responses_without_local_engines(export_setup, monkeypatch, tmp_path):
+    config, _ = export_setup
+    exported = export.export_artifact(config)
+    bundle = Path(config.output_dir)
+    (bundle / "model-f16.gguf").unlink()
+    dataset = tmp_path / "endpoint-test.jsonl"
+    dataset.write_text('{"prompt":"a","reference":"go"}\n{"prompt":"b","reference":"go"}\n')
+    target = tmp_path / "endpoint-results"
+    endpoint = ValidationEndpointConfig(base_url="https://example.test/v1", model="candidate", api_key_env="TEST_TOKEN")
+    monkeypatch.setenv("TEST_TOKEN", "unit-test-token")
+    request = httpx.Request("POST", "https://example.test/v1/completions")
+    correct = httpx.Response(200, request=request, json={"model": "candidate", "choices": [{"text": "go"}]})
+    post = Mock(return_value=correct)
+    monkeypatch.setattr("kettl.inference.remote.httpx.post", post)
+    monkeypatch.setattr(validate, "TransformersEngine", Mock(side_effect=AssertionError("loaded model")))
+    settings = ValidateArtifactsConfig(
+        task="validate-artifacts", bundle=str(bundle), dataset=str(dataset), output_dir=str(target),
+        endpoint_only=True, endpoint=endpoint,
+    )
+    report = validate.validate_artifacts(settings)
+    assert list(report["results"]) == ["served"]
+    assert report["results"]["served"]["score"] == 1.0
+    assert report["endpoint"]["expected_artifact_sha256"] == exported["artifacts"]["gguf_quantized"]["sha256"]
+    assert "unit-test-token" not in (target / "report.json").read_text()
+    assert post.call_args_list[0].kwargs["json"] == {
+        "model": "candidate", "prompt": "a", "max_tokens": 64, "temperature": 0, "stream": False,
+    }
+    assert post.call_args_list[0].kwargs["follow_redirects"] is False
+    post.return_value = httpx.Response(200, request=request, json={"model": "old-model", "choices": [{"text": "go"}]})
+    blocked = tmp_path / "wrong-model"
+    with pytest.raises(ValueError, match="reported a different model"):
+        validate.validate_artifacts(settings.model_copy(update={"output_dir": str(blocked)}))
+    assert not blocked.exists()
 
 
 @pytest.mark.parametrize("command", ["export", "validate-artifacts"])

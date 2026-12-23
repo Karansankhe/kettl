@@ -1,13 +1,15 @@
 from typing import Annotated, Literal
-from urllib.parse import urlsplit
 
 from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 
 from .base import Config, GenerationConfig
+from .distributed import LaunchConfig
 from .artifacts import ExportConfig, ValidateArtifactsConfig
+from .endpoints import ChatEndpointConfig
 from .gates import CheckConfig
 from .improve import ImproveConfig
+from .training_data import TrainingDataConfig
 from .workflows import BenchmarkConfig, CurateConfig, ToolSynthConfig
 
 
@@ -16,15 +18,12 @@ class PretrainingConfig(Config):
     sequence_length: int = Field(default=512, ge=2)
 
 
-class TrainConfig(Config):
+class TrainConfig(TrainingDataConfig):
     task: Literal["train"]
     model: str
-    dataset: str
     backend: str = Field(default="trl", pattern=r"^[a-z][a-z0-9_-]{0,63}$")
     backend_python: str | None = None
-    max_records: PositiveInt | None = None
     model_revision: str | None = None
-    dataset_revision: str | None = None
     seed: int = Field(default=42, ge=0, le=4294967295)
     max_steps: PositiveInt | None = None
     save_steps: PositiveInt | None = None
@@ -107,30 +106,6 @@ class EvalConfig(Config):
         return self
 
 
-class ChatEndpointConfig(Config):
-    base_url: str
-    api_key_env: str | None = Field(default=None, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
-    timeout: PositiveFloat = 60.0
-    token_limit_field: Literal["max_tokens", "max_completion_tokens"] = "max_tokens"
-    send_temperature: bool = True
-
-    @model_validator(mode="after")
-    def validate_url(self) -> "ChatEndpointConfig":
-        if any(character.isspace() or ord(character) < 32 for character in self.base_url):
-            raise ValueError("Endpoint URLs cannot contain whitespace or control characters.")
-        url = urlsplit(self.base_url)
-        if url.port == 0:
-            raise ValueError("Endpoint port must be greater than zero.")
-        loopback = url.hostname in {"localhost", "127.0.0.1", "::1"}
-        if not url.hostname or url.username is not None or url.password is not None:
-            raise ValueError("Use an endpoint URL with a hostname and no embedded credentials.")
-        if url.scheme != "https" and not (url.scheme == "http" and loopback):
-            raise ValueError("Use HTTPS for remote endpoints. HTTP is available on loopback.")
-        if url.query or url.fragment:
-            raise ValueError("Use an endpoint base URL without a query or fragment.")
-        return self
-
-
 class InferConfig(GenerationConfig):
     endpoint: ChatEndpointConfig | None = None
     task: Literal["infer"]
@@ -165,9 +140,22 @@ class SynthConfig(GenerationConfig):
 
 class ServeConfig(Config):
     task: Literal["serve"]
-    engine: Literal["vllm", "sglang"]
+    engine: Literal["vllm", "sglang", "llama.cpp"]
     model: str = Field(pattern=r"^[^-]")
     port: int = Field(default=8000, ge=1, le=65535)
+    alias: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._/-]*$")
+    gguf_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    context_size: int | None = Field(default=None, ge=128)
+    gpu_layers: int | None = Field(default=None, ge=-1)
+
+    @model_validator(mode="after")
+    def validate_gguf(self) -> "ServeConfig":
+        if self.engine == "llama.cpp":
+            if not self.model.lower().endswith(".gguf") or self.alias is None:
+                raise ValueError("llama.cpp serving requires a local GGUF model path and an alias.")
+        elif any(value is not None for value in (self.alias, self.gguf_sha256, self.context_size, self.gpu_layers)):
+            raise ValueError("These serving options apply only to llama.cpp.")
+        return self
 
 
 class DeployConfig(Config):
@@ -183,6 +171,7 @@ class DeployConfig(Config):
     vendor: str
     min_replica: int = Field(default=1, ge=0)
     max_replica: PositiveInt = 1
+    wait_timeout_seconds: PositiveInt | None = None
 
     @model_validator(mode="after")
     def validate_replicas(self) -> "DeployConfig":
@@ -193,7 +182,7 @@ class DeployConfig(Config):
 
 TaskConfig = Annotated[
     TrainConfig | EvalConfig | InferConfig | SynthConfig | ServeConfig | DeployConfig
-    | BenchmarkConfig | CheckConfig | CurateConfig | ExportConfig | ImproveConfig | ToolSynthConfig
+    | BenchmarkConfig | CheckConfig | CurateConfig | ExportConfig | ImproveConfig | LaunchConfig | ToolSynthConfig
     | ValidateArtifactsConfig,
     Field(discriminator="task"),
 ]

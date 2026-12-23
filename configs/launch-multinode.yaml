@@ -1,0 +1,8 @@
+task: launch
+recipe: recipes/qwen25/sft-full-cuda.yaml
+strategy: ddp
+nodes: 2
+processes_per_node: 2
+master_addr: trainer-0.internal
+master_port: 29500
+node_rank_env: SLURM_NODEID

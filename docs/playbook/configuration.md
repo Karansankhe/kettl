@@ -77,6 +77,7 @@ The client appends `/chat/completions`.
 | `epochs`, `batch_size`, `learning_rate` | Training schedule, per-device batch size, and optimizer rate |
 | `max_steps`, `max_records` | Optional optimizer step cap and dataset row cap |
 | `seed`, `model_revision`, `dataset_revision` | Seed and Hub references. Training resolves remote references to immutable SHAs |
+| `dataset_subset`, `dataset_split` | Optional Hub dataset configuration and split expression. The default split is `train`. |
 | `save_steps`, `resume_from`, `output_dir` | Checkpoint interval, optional compatible checkpoint, and fresh publication directory |
 | `dpo_beta` | DPO regularization strength |
 | `grpo_generations`, `grpo_max_completion_length` | Number of candidates per GRPO group and candidate token cap |

@@ -1,0 +1,12 @@
+task: train
+model: EleutherAI/pythia-70m
+dataset: configs/tiny-pretrain.jsonl
+method: pretrain
+adapter: none
+pretraining:
+  source: checkpoint
+  sequence_length: 128
+use_cpu: true
+max_steps: 3
+max_records: 3
+output_dir: outputs/recipes/pythia-pretrain-cpu

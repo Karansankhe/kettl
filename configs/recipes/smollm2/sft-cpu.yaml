@@ -1,0 +1,9 @@
+task: train
+model: HuggingFaceTB/SmolLM2-135M-Instruct
+dataset: configs/tiny-train.jsonl
+method: sft
+adapter: lora
+use_cpu: true
+max_steps: 2
+max_records: 2
+output_dir: outputs/recipes/smollm2-sft-cpu

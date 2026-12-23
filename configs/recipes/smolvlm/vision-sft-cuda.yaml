@@ -1,0 +1,9 @@
+task: train
+model: HuggingFaceTB/SmolVLM-256M-Instruct
+dataset: configs/tiny-vision.jsonl
+method: sft
+modality: vision
+adapter: none
+max_steps: 1
+max_records: 1
+output_dir: outputs/recipes/smolvlm-vision-sft

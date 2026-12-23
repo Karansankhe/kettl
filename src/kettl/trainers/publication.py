@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from tempfile import mkdtemp
+from typing import TYPE_CHECKING
 
 from ..config.schemas import GenerationConfig, TrainConfig
 from ..core import BaseTrainer
@@ -13,6 +14,9 @@ from ..diagnostics import run_id, stage
 from .provenance import fingerprint, model_fingerprint, pin_training_inputs
 from .recovery import reserve, validate_resume, write_manifest
 from .backends import resolve_backend
+
+if TYPE_CHECKING:
+    from .distributed import DistributedTraining
 
 
 def _timestamp() -> str:
@@ -42,7 +46,7 @@ def _redact_locations(value):
 
 
 
-def publish_training(config: TrainConfig) -> Path:
+def publish_training(config: TrainConfig, *, distributed: "DistributedTraining | None" = None) -> Path:
     """Train, verify, then publish to a previously unused directory."""
     backend = resolve_backend(config.backend)
     target = Path(config.output_dir).absolute()
@@ -52,11 +56,16 @@ def publish_training(config: TrainConfig) -> Path:
         with stage("resolve_inputs"):
             config = pin_training_inputs(config)
             resolved = _redact_locations(config.model_dump(mode="json"))
-            dependency_versions = _dependencies(backend.dependencies)
+            extras = ("deepspeed",) if distributed is not None and distributed.config.strategy == "deepspeed" else ()
+            dependency_versions = _dependencies((*backend.dependencies, *extras))
             compatibility = {k: v for k, v in resolved.items() if k not in {"output_dir", "resume_from"}}
             if config.backend == "trl":
                 compatibility.pop("backend")
                 compatibility.pop("backend_python")
+            if config.dataset_subset is None:
+                compatibility.pop("dataset_subset")
+            if config.dataset_split == "train":
+                compatibility.pop("dataset_split")
             if config.pretraining is None:
                 compatibility.pop("pretraining")
             if config.precision == "float32":
@@ -83,6 +92,8 @@ def publish_training(config: TrainConfig) -> Path:
                 "backend": config.backend,
                 "backend_implementation": backend.implementation,
             }
+            if distributed is not None:
+                manifest["distributed"] = distributed.metadata
             expected_device = None
             if config.resume_from:
                 step, expected_device = validate_resume(Path(config.resume_from), manifest)
@@ -91,9 +102,6 @@ def publish_training(config: TrainConfig) -> Path:
         try:
             write_manifest(staging, manifest)
             with stage("train"):
-                trainer = backend.create_trainer(config.model_copy(update={"output_dir": str(staging)}))
-                if config.backend != "trl" and not isinstance(trainer, BaseTrainer):
-                    raise ValueError("A training backend must return a BaseTrainer instance.")
                 def record_device(device: str) -> None:
                     if not isinstance(device, str) or not device.strip():
                         raise ValueError("The backend must report a nonempty device name.")
@@ -102,9 +110,16 @@ def publish_training(config: TrainConfig) -> Path:
                     manifest["device"] = device
                     write_manifest(staging, manifest)
 
-                trainer.on_device = record_device
-                trainer.train()
-                if config.backend != "trl":
+                staged = config.model_copy(update={"output_dir": str(staging)})
+                if distributed is not None:
+                    distributed.train_primary(staged, record_device)
+                else:
+                    trainer = backend.create_trainer(staged)
+                    if config.backend != "trl" and not isinstance(trainer, BaseTrainer):
+                        raise ValueError("A training backend must return a BaseTrainer instance.")
+                    trainer.on_device = record_device
+                    trainer.train()
+                if config.backend != "trl" or distributed is not None:
                     if not manifest.get("device"):
                         raise ValueError("The backend did not report its device.")
                     is_adapter = (staging / "adapter_config.json").is_file()
@@ -116,7 +131,7 @@ def publish_training(config: TrainConfig) -> Path:
 
                     verify_vision_artifact(staging)
                 else:
-                    strict = config.backend != "trl" and manifest["artifact_kind"] == "model"
+                    strict = (config.backend != "trl" or distributed is not None) and manifest["artifact_kind"] == "model"
                     options = {"strict_weights": True} if strict else {}
                     engine = TransformersEngine(GenerationConfig(model=str(staging), max_new_tokens=1), **options)
                     engine.generate("Hello")

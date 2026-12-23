@@ -1,0 +1,4 @@
+task: launch
+recipe: train.yaml
+strategy: ddp
+processes_per_node: 2

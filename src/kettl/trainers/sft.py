@@ -30,8 +30,9 @@ def _quantized_model_kwargs() -> dict:
 
 
 class TRLTrainer(BaseTrainer):
-    def __init__(self, config: TrainConfig) -> None:
+    def __init__(self, config: TrainConfig, training_options: dict | None = None) -> None:
         self.config = config
+        self.training_options = training_options or {}
 
     def _optimized_model(self):
         return None
@@ -58,7 +59,7 @@ class TRLTrainer(BaseTrainer):
         except ImportError as exc:
             raise RuntimeError("Training dependencies are missing. Reinstall kettl with its dependencies.") from exc
 
-        options = {}
+        options = self.training_options.copy()
         adapter_options = {}
         trainer_options = {}
         if config.method == "dpo":

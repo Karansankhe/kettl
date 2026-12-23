@@ -1,0 +1,13 @@
+task: validate-artifacts
+bundle: outputs/production-model
+dataset: test.jsonl
+metric: label_exact_match
+labels_file: labels.json
+output_dir: outputs/served-validation
+max_new_tokens: 16
+endpoint_only: true
+endpoint:
+  base_url: http://127.0.0.1:8080/v1
+  model: banking77-candidate
+  artifact: gguf_quantized
+  runtime_profile: llama-server-cpu-2048

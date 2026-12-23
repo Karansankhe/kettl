@@ -27,6 +27,11 @@ jobs:
       - run: python -m pip install uv==0.14.0
       - run: uv sync --locked --extra vision
       - run: uv run --no-sync pytest -q
+      - name: Verify two-rank CPU publication
+        if: runner.os == 'Linux'
+        env:
+          KETTL_DDP_CPU_SMOKE: "1"
+        run: uv run --no-sync pytest -q tests/test_distributed_cpu.py
       - name: Verify version tag
         if: startsWith(github.ref, 'refs/tags/v')
         run: python -c "import os, tomllib; version=tomllib.load(open('pyproject.toml', 'rb'))['project']['version']; assert os.environ['GITHUB_REF_NAME'] == 'v' + version"

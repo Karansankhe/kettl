@@ -1,4 +1,5 @@
 import json
+import os
 from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated
@@ -41,6 +42,7 @@ def init(
     typer.echo(f"Wrote {count} starter files to {destination}")
 
 @app.command("train")
+@app.command("launch")
 @app.command("eval")
 @app.command("infer")
 @app.command("synth")
@@ -61,7 +63,7 @@ def run(
 ) -> None:
     """Run a standalone lifecycle task."""
     with observe(ctx.info_name, bool(ctx.obj)):
-        _run_task(ctx.info_name, config, dry_run, interactive)
+        _run_task(ctx.info_name, config, dry_run, interactive, bool(ctx.obj))
 
 @app.command("recover")
 def recover_output(ctx: typer.Context, output_dir: Annotated[Path, typer.Argument()]) -> None:
@@ -76,7 +78,7 @@ def recover_output(ctx: typer.Context, output_dir: Annotated[Path, typer.Argumen
         raise typer.Exit(code=1) from exc
     typer.echo(json.dumps({"staging": str(staging) if staging is not None else None}))
 
-def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> None:
+def _run_task(command: str, config: Path, dry_run: bool, interactive: bool, events: bool) -> None:
     if interactive and command != "infer":
         raise typer.BadParameter("Interactive mode is available on infer.", param_hint="--interactive")
     try:
@@ -86,6 +88,11 @@ def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> N
 
     if settings.task != command:
         raise typer.BadParameter(f"Expected task {command}, got {settings.task}")
+    if settings.task == "launch":
+        from .workflow_commands import run_launch
+
+        run_launch(settings, config, dry_run, events)
+        return
     if dry_run:
         typer.echo(f"Valid {settings.task} configuration")
         return
@@ -121,6 +128,8 @@ def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> N
         from .trainers.publication import publish_training
 
         try:
+            if int(os.environ.get("WORLD_SIZE", "1")) > 1:
+                raise ValueError("Use kettl launch for distributed training.")
             publish_training(settings)
         except (OSError, ValueError, RuntimeError) as exc:
             typer.echo(str(exc), err=True)

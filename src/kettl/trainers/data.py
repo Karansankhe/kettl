@@ -27,7 +27,9 @@ def load_training_dataset(config: TrainConfig):
     else:
         if config.dataset_revision:
             options["revision"] = config.dataset_revision
-        dataset = load_dataset(config.dataset, split="train", **options)
+        if config.dataset_subset:
+            options["name"] = config.dataset_subset
+        dataset = load_dataset(config.dataset, split=config.dataset_split, **options)
     if config.max_records is not None:
         enforce_limit("Training record count", len(dataset), config.max_records)
     return dataset

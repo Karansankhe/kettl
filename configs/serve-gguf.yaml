@@ -1,0 +1,8 @@
+task: serve
+engine: llama.cpp
+model: outputs/production-model/model-Q4_K_M.gguf
+alias: banking77-candidate
+port: 8080
+context_size: 2048
+gpu_layers: 0
+# In CI, pin gguf_sha256 to the approved export manifest digest for this file.

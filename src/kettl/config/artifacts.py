@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from pydantic import Field, PositiveInt, model_validator
 
 from .base import Config
+from .endpoints import ValidationEndpointConfig
 
 Commit = Annotated[str, Field(pattern=r"^[0-9a-fA-F]{40}$")]
 
@@ -35,6 +36,8 @@ class ValidateArtifactsConfig(Config):
     threads: PositiveInt = 4
     transformers_device: Literal["cpu", "cuda"] = "cpu"
     llama_gpu_layers: int = Field(default=0, ge=-1)
+    endpoint: ValidationEndpointConfig | None = None
+    endpoint_only: bool = False
 
     @model_validator(mode="after")
     def validate_suite(self) -> "ValidateArtifactsConfig":
@@ -44,4 +47,6 @@ class ValidateArtifactsConfig(Config):
             raise ValueError("Supply labels_file exactly when metric is label_exact_match.")
         if self.max_new_tokens >= self.context_size:
             raise ValueError("max_new_tokens must be smaller than context_size.")
+        if self.endpoint_only and self.endpoint is None:
+            raise ValueError("endpoint_only requires an endpoint configuration.")
         return self

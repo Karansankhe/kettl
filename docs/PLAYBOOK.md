@@ -13,6 +13,7 @@ and managed endpoints use their respective upstream tools or services.
 | Install the package and run a small offline demo | [Get started below](#get-started) |
 | Understand the code, runtime boundaries, and artifact handoffs | [Architecture and data flow](playbook/architecture.md) |
 | Run text or vision training, score predictions, and generate data | [Workflow recipes](playbook/workflows.md) |
+| Pick a model-specific recipe for CPU, CUDA, or Apple Silicon | [Model recipe catalog](model-recipes.md) |
 | Write your own YAML or understand dataset and output formats | [Configuration and data contracts](playbook/configuration.md) |
 | Serve a model, recover a failed training run, or validate a release | [Operations and troubleshooting](playbook/operations.md) |
 

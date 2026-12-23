@@ -1,0 +1,8 @@
+task: train
+model: TinyLlama/TinyLlama-1.1B-Chat-v1.0
+dataset: configs/tiny-train.jsonl
+method: sft
+adapter: qlora
+max_steps: 2
+max_records: 2
+output_dir: outputs/recipes/tinyllama-qlora

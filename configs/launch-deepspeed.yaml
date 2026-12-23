@@ -1,0 +1,5 @@
+task: launch
+recipe: recipes/qwen25/sft-full-cuda.yaml
+strategy: deepspeed
+zero_stage: 3
+processes_per_node: 2

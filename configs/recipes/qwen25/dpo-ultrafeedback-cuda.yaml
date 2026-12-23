@@ -1,0 +1,12 @@
+task: train
+model: Qwen/Qwen2.5-0.5B-Instruct
+model_revision: "7ae557604adf67be50417f59c2c2f167def9a775"
+dataset: trl-lib/ultrafeedback_binarized
+dataset_split: "train[:128]"
+method: dpo
+adapter: lora
+precision: fp16
+max_steps: 16
+max_records: 128
+learning_rate: 0.000005
+output_dir: outputs/recipes/qwen25-ultrafeedback-dpo

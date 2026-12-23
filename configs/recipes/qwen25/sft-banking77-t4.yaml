@@ -1,0 +1,13 @@
+task: train
+model: Qwen/Qwen2.5-0.5B-Instruct
+model_revision: "7ae557604adf67be50417f59c2c2f167def9a775"
+# Copy the prepared train.jsonl from the Banking77 Colab into this path.
+dataset: data/banking77/train.jsonl
+method: sft
+adapter: lora
+precision: fp16
+epochs: 3
+batch_size: 1
+learning_rate: 0.0002
+max_records: 616
+output_dir: outputs/recipes/qwen25-banking77-t4

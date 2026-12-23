@@ -1,4 +1,6 @@
 import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -8,9 +10,10 @@ import yaml
 from typer.testing import CliRunner
 
 from kettl.cli import app
-from kettl.config.schemas import ChatEndpointConfig, InferConfig
+from kettl.config.endpoints import ValidationEndpointConfig
+from kettl.config.schemas import ChatEndpointConfig, DeployConfig, InferConfig, ServeConfig
 from kettl.inference import serving
-from kettl.inference.remote import ChatEndpointEngine
+from kettl.inference.remote import ChatEndpointEngine, CompletionEndpointEngine
 
 runner = CliRunner()
 
@@ -106,3 +109,71 @@ def test_managed_deploy_requires_execution_and_uses_protected_endpoint(tmp_path,
     options = api.create_inference_endpoint.call_args.kwargs
     assert options["type"] == serving.InferenceEndpointType.PROTECTED
     assert options["token"] is True
+
+
+def test_llama_cpp_serves_verified_gguf_on_loopback(tmp_path, monkeypatch):
+    from hashlib import sha256
+
+    model = tmp_path / "model.gguf"
+    data = b"GGUF" + bytes(32)
+    model.write_bytes(data)
+    config = ServeConfig(task="serve", engine="llama.cpp", model=str(model), alias="candidate",
+                         gguf_sha256=sha256(data).hexdigest(), gpu_layers=0)
+    monkeypatch.setattr(serving.shutil, "which", Mock(return_value="llama-server"))
+    assert serving.serving_command(config) == [
+        "llama-server", "--model", str(model), "--alias", "candidate", "--parallel", "1",
+        "--ctx-size", "2048", "--n-gpu-layers", "0", "--host", "127.0.0.1", "--port", "8000",
+    ]
+    model.write_bytes(data + b"different")
+    with pytest.raises(ValueError, match="digest does not match"):
+        serving.serving_command(config)
+
+
+def test_managed_endpoint_can_wait_for_readiness(monkeypatch):
+    from huggingface_hub.errors import InferenceEndpointTimeoutError
+
+    pending = Mock()
+    pending.wait.return_value = SimpleNamespace(name="example", status="running", url="https://endpoint.example")
+    api = Mock()
+    api.create_inference_endpoint.return_value = pending
+    monkeypatch.setattr(serving, "HfApi", lambda: api)
+    config = DeployConfig(task="deploy", name="example", model="org/model", accelerator="gpu",
+                          instance_type="type", instance_size="size", region="region", vendor="aws",
+                          wait_timeout_seconds=30)
+    assert serving.deploy(config)["status"] == "running"
+    pending.wait.assert_called_once_with(timeout=30)
+    pending.wait.side_effect = InferenceEndpointTimeoutError("secret detail")
+    with pytest.raises(RuntimeError, match="was created but did not become ready in time"):
+        serving.deploy(config)
+
+
+def test_raw_completion_uses_a_real_loopback_http_connection():
+    calls = []
+
+    class Server(BaseHTTPRequestHandler):
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            calls.append((self.path, request))
+            response = b'{"model":"candidate","choices":[{"text":" pass"}]}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+
+    with HTTPServer(("127.0.0.1", 0), Server) as server:
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            endpoint = ValidationEndpointConfig(
+                base_url=f"http://127.0.0.1:{server.server_port}/v1", model="candidate",
+            )
+            engine = CompletionEndpointEngine(endpoint, max_tokens=4, max_input_chars=100)
+            assert engine.generate("classification prompt") == " pass"
+        finally:
+            server.shutdown()
+            worker.join(timeout=5)
+    assert calls == [("/v1/completions", {
+        "model": "candidate", "prompt": "classification prompt",
+        "max_tokens": 4, "temperature": 0, "stream": False,
+    })]

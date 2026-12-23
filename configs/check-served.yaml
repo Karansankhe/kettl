@@ -1,0 +1,26 @@
+task: check
+report: outputs/served-validation/report.json
+baseline: baseline/served-validation/report.json
+expected:
+  protocol: artifact-validation-v1
+  metric: label_exact_match
+  endpoint.expected_artifact: gguf_quantized
+match:
+  - suite.dataset_sha256
+  - suite.labels_sha256
+  - runtime.max_new_tokens
+  - runtime.max_input_chars
+  - endpoint.runtime_profile
+rules:
+  - metric: results.served.score
+    op: min
+    limit: 0.8
+  - metric: results.served.invalid_rate
+    op: max
+    limit: 0.02
+  - metric: results.served.score
+    op: max_drop
+    limit: 0.01
+  - metric: results.served.p95_prediction_ms
+    op: max_increase
+    limit: 25
