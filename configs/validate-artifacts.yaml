@@ -1,0 +1,10 @@
+task: validate-artifacts
+bundle: outputs/production-model
+dataset: test.jsonl
+metric: label_exact_match
+labels_file: labels.json
+output_dir: outputs/artifact-validation
+max_records: 1000
+max_new_tokens: 16
+context_size: 2048
+threads: 4

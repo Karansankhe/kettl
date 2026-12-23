@@ -5,6 +5,7 @@ from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 
 from .base import Config, GenerationConfig
+from .artifacts import ExportConfig, ValidateArtifactsConfig
 from .gates import CheckConfig
 from .improve import ImproveConfig
 from .workflows import BenchmarkConfig, CurateConfig, ToolSynthConfig
@@ -19,6 +20,8 @@ class TrainConfig(Config):
     task: Literal["train"]
     model: str
     dataset: str
+    backend: str = Field(default="trl", pattern=r"^[a-z][a-z0-9_-]{0,63}$")
+    backend_python: str | None = None
     max_records: PositiveInt | None = None
     model_revision: str | None = None
     dataset_revision: str | None = None
@@ -56,6 +59,18 @@ class TrainConfig(Config):
             raise ValueError("QLoRA requires CUDA. Set use_cpu to false.")
         if self.precision == "fp16" and self.use_cpu:
             raise ValueError("FP16 mixed-precision training requires CUDA. Set use_cpu to false.")
+        if self.backend != "trl" and self.resume_from is not None:
+            raise ValueError("resume_from currently requires the trl backend.")
+        if self.backend_python is not None and self.backend != "mlx":
+            raise ValueError("backend_python is currently available only for the mlx backend.")
+        if self.backend in {"unsloth", "mlx"} and (self.method != "sft" or self.modality != "text"):
+            raise ValueError(f"The {self.backend} backend currently supports text SFT.")
+        if self.backend == "unsloth" and (self.adapter != "lora" or self.precision != "fp16"):
+            raise ValueError("The unsloth backend requires adapter: lora and precision: fp16.")
+        if self.backend == "mlx" and (
+            self.adapter != "lora" or self.precision != "float32" or self.use_cpu or self.save_steps is not None
+        ):
+            raise ValueError("The mlx backend requires LoRA, native precision, and the default device and save schedule.")
         return self
 
 
@@ -178,6 +193,7 @@ class DeployConfig(Config):
 
 TaskConfig = Annotated[
     TrainConfig | EvalConfig | InferConfig | SynthConfig | ServeConfig | DeployConfig
-    | BenchmarkConfig | CheckConfig | CurateConfig | ImproveConfig | ToolSynthConfig,
+    | BenchmarkConfig | CheckConfig | CurateConfig | ExportConfig | ImproveConfig | ToolSynthConfig
+    | ValidateArtifactsConfig,
     Field(discriminator="task"),
 ]

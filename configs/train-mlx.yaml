@@ -1,0 +1,10 @@
+task: train
+backend: mlx
+# Set this if mlx-lm is installed outside Kettl's environment.
+# backend_python: /path/to/mlx-venv/bin/python
+model: Qwen/Qwen2.5-0.5B-Instruct
+dataset: configs/tiny-train.jsonl
+method: sft
+adapter: lora
+max_steps: 2
+output_dir: outputs/mlx-sft

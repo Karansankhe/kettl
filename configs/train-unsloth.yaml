@@ -1,0 +1,9 @@
+task: train
+backend: unsloth
+model: Qwen/Qwen2.5-0.5B-Instruct
+dataset: configs/tiny-train.jsonl
+method: sft
+adapter: lora
+precision: fp16
+epochs: 1
+output_dir: outputs/unsloth-sft

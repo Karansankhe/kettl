@@ -6,7 +6,7 @@ from ..limits import enforce_limit
 
 
 class TransformersEngine(BaseInferenceEngine):
-    def __init__(self, config: GenerationConfig) -> None:
+    def __init__(self, config: GenerationConfig, *, strict_weights: bool = False) -> None:
         try:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -43,7 +43,14 @@ class TransformersEngine(BaseInferenceEngine):
         else:
             options = {"revision": config.revision} if config.revision is not None else {}
             self.tokenizer = AutoTokenizer.from_pretrained(config.model, **options)
-            self.model = AutoModelForCausalLM.from_pretrained(config.model, **options, **model_options)
+            if strict_weights:
+                self.model, info = AutoModelForCausalLM.from_pretrained(
+                    config.model, **options, **model_options, output_loading_info=True,
+                )
+                if any(info.get(key) for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")):
+                    raise ValueError("The checkpoint weights do not match its Transformers architecture.")
+            else:
+                self.model = AutoModelForCausalLM.from_pretrained(config.model, **options, **model_options)
         self.model.to(config.device)
         self.model.eval()
 

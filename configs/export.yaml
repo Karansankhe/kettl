@@ -1,0 +1,6 @@
+task: export
+adapter: outputs/adapter
+converter: /opt/llama.cpp/convert_hf_to_gguf.py
+quantizer: /opt/llama.cpp/build/bin/llama-quantize
+quantization: Q4_K_M
+output_dir: outputs/production-model

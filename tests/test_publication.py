@@ -5,7 +5,7 @@ from unittest.mock import Mock
 import pytest
 
 from kettl.config.schemas import TrainConfig
-from kettl.trainers import publication
+from kettl.trainers import backends, publication
 
 
 def test_publish_training(tmp_path, monkeypatch):
@@ -27,7 +27,7 @@ def test_publish_training(tmp_path, monkeypatch):
 
     trainer = Mock()
     trainer.return_value.train.side_effect = lambda: train(trainer.call_args.args[0])
-    monkeypatch.setattr(publication, "TRLTrainer", trainer)
+    monkeypatch.setattr(backends, "TRLTrainer", trainer)
 
     assert publication.publish_training(config) == target
     assert (target / "weights").is_file()
@@ -45,7 +45,7 @@ def test_failed_reload_keeps_stage_unpublished(tmp_path, monkeypatch):
     monkeypatch.setattr(publication, "pin_training_inputs", lambda config: config)
     target = tmp_path / "artifact"
     config = TrainConfig(task="train", model="tiny", dataset="data", output_dir=str(target))
-    monkeypatch.setattr(publication, "TRLTrainer", Mock())
+    monkeypatch.setattr(backends, "TRLTrainer", Mock())
     monkeypatch.setattr(
         publication, "TransformersEngine", Mock(side_effect=ValueError("bad artifact")),
     )
@@ -62,7 +62,7 @@ def test_reserved_destination_is_untouched(tmp_path, monkeypatch):
     lock = tmp_path / ".artifact.publish-lock"
     lock.mkdir()
     trainer = Mock()
-    monkeypatch.setattr(publication, "TRLTrainer", trainer)
+    monkeypatch.setattr(backends, "TRLTrainer", trainer)
     config = TrainConfig(
         task="train", model="tiny", dataset="data", output_dir=str(tmp_path / "artifact"),
     )

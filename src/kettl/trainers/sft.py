@@ -1,9 +1,8 @@
 import os
-from pathlib import Path
 
 from ..config.schemas import TrainConfig
 from ..core import BaseTrainer
-from ..limits import enforce_limit
+from .data import load_training_dataset
 
 
 def _quantized_model_kwargs() -> dict:
@@ -33,7 +32,9 @@ def _quantized_model_kwargs() -> dict:
 class TRLTrainer(BaseTrainer):
     def __init__(self, config: TrainConfig) -> None:
         self.config = config
-        self.on_device = None
+
+    def _optimized_model(self):
+        return None
 
     def train(self) -> None:
         config = self.config
@@ -42,9 +43,9 @@ class TRLTrainer(BaseTrainer):
 
             if not torch.cuda.is_available():
                 raise RuntimeError("FP16 mixed-precision training requires an available CUDA device.")
+        # Optional backends can patch Transformers before TRL and PEFT are imported.
+        optimized_model = self._optimized_model()
         try:
-            import datasets
-            from datasets import load_dataset
             from peft import LoraConfig
             import trl
 
@@ -62,30 +63,11 @@ class TRLTrainer(BaseTrainer):
         trainer_options = {}
         if config.method == "dpo":
             options["beta"] = config.dpo_beta
-        if config.adapter == "qlora":
+        if config.adapter == "qlora" and optimized_model is None:
             options["model_init_kwargs"] = _quantized_model_kwargs()
             adapter_options["target_modules"] = "all-linear"
 
-        cache_path = str(getattr(getattr(datasets, "config", None), "HF_DATASETS_CACHE", ""))
-        dataset_options = {}
-        if "{" in cache_path or "}" in cache_path:
-            # Datasets interprets braces in cached paths as format fields on repeated maps.
-            dataset_options["keep_in_memory"] = True
-        path = Path(config.dataset)
-        if path.suffix.lower() in {".json", ".jsonl"} or (
-            config.method == "pretrain" and path.suffix.lower() == ".txt"
-        ):
-            if not path.is_file():
-                raise FileNotFoundError(f"Training dataset not found: {path}")
-            loader = "text" if path.suffix.lower() == ".txt" else "json"
-            dataset = load_dataset(loader, data_files=str(path), split="train", **dataset_options)
-        else:
-            if config.dataset_revision:
-                dataset_options["revision"] = config.dataset_revision
-            dataset = load_dataset(config.dataset, split="train", **dataset_options)
-
-        if config.max_records is not None:
-            enforce_limit("Training record count", len(dataset), config.max_records)
+        dataset = load_training_dataset(config)
         if config.max_steps is not None:
             options["max_steps"] = config.max_steps
         if config.save_steps is not None:
@@ -117,7 +99,9 @@ class TRLTrainer(BaseTrainer):
             options.update(max_length=None, remove_unused_columns=False)
 
         model = config.model
-        if config.pretraining is not None and config.pretraining.source == "scratch":
+        if optimized_model is not None:
+            model, trainer_options["processing_class"] = optimized_model
+        elif config.pretraining is not None and config.pretraining.source == "scratch":
             from .pretraining import initialize_from_scratch
 
             model, trainer_options["processing_class"] = initialize_from_scratch(config)
@@ -150,7 +134,7 @@ class TRLTrainer(BaseTrainer):
             **options,
         )
         adapter = None
-        if config.adapter != "none":
+        if config.adapter != "none" and optimized_model is None:
             adapter = LoraConfig(task_type="CAUSAL_LM", **adapter_options)
         trainer = trainer_type(
             model=model, args=args, train_dataset=dataset, peft_config=adapter, **trainer_options,

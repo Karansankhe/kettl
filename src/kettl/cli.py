@@ -49,6 +49,8 @@ def init(
 @app.command("benchmark")
 @app.command("check")
 @app.command("improve")
+@app.command("export")
+@app.command("validate-artifacts")
 @app.command("curate")
 @app.command("synth-tools")
 def run(
@@ -96,7 +98,7 @@ def _run_task(command: str, config: Path, dry_run: bool, interactive: bool) -> N
             raise typer.BadParameter(str(exc), param_hint="--config") from exc
         typer.echo(json.dumps(report, allow_nan=False))
         raise typer.Exit(code=int(not report["passed"]))
-    if settings.task in {"benchmark", "curate", "improve", "synth-tools"}:
+    if settings.task in {"benchmark", "curate", "export", "improve", "synth-tools", "validate-artifacts"}:
         from .workflow_commands import run_workflow
 
         run_workflow(settings)

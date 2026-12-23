@@ -7,22 +7,23 @@ from pathlib import Path
 from tempfile import mkdtemp
 
 from ..config.schemas import GenerationConfig, TrainConfig
+from ..core import BaseTrainer
 from ..inference.local import TransformersEngine
 from ..diagnostics import run_id, stage
 from .provenance import fingerprint, model_fingerprint, pin_training_inputs
 from .recovery import reserve, validate_resume, write_manifest
-from .sft import TRLTrainer
+from .backends import resolve_backend
 
 
 def _timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _dependencies() -> dict[str, str]:
+def _dependencies(extra: tuple[str, ...] = ()) -> dict[str, str]:
     versions = {}
     for name in (
         "kettl", "torch", "transformers", "trl", "peft", "datasets",
-        "accelerate", "tokenizers", "huggingface-hub", "bitsandbytes",
+        "accelerate", "tokenizers", "huggingface-hub", "bitsandbytes", *extra,
     ):
         try:
             versions[name] = version(name)
@@ -43,6 +44,7 @@ def _redact_locations(value):
 
 def publish_training(config: TrainConfig) -> Path:
     """Train, verify, then publish to a previously unused directory."""
+    backend = resolve_backend(config.backend)
     target = Path(config.output_dir).absolute()
     target.parent.mkdir(parents=True, exist_ok=True)
     identifier = run_id()
@@ -50,8 +52,11 @@ def publish_training(config: TrainConfig) -> Path:
         with stage("resolve_inputs"):
             config = pin_training_inputs(config)
             resolved = _redact_locations(config.model_dump(mode="json"))
-            dependency_versions = _dependencies()
+            dependency_versions = _dependencies(backend.dependencies)
             compatibility = {k: v for k, v in resolved.items() if k not in {"output_dir", "resume_from"}}
+            if config.backend == "trl":
+                compatibility.pop("backend")
+                compatibility.pop("backend_python")
             if config.pretraining is None:
                 compatibility.pop("pretraining")
             if config.precision == "float32":
@@ -74,7 +79,9 @@ def publish_training(config: TrainConfig) -> Path:
                 "dependencies": dependency_versions,
                 "requested_device": "cpu" if config.use_cpu else "auto",
                 "host_architecture": platform.machine(),
-                "artifact_kind": "model" if config.adapter == "none" else "peft_adapter",
+                "artifact_kind": backend.artifact_kind(config),
+                "backend": config.backend,
+                "backend_implementation": backend.implementation,
             }
             expected_device = None
             if config.resume_from:
@@ -84,8 +91,12 @@ def publish_training(config: TrainConfig) -> Path:
         try:
             write_manifest(staging, manifest)
             with stage("train"):
-                trainer = TRLTrainer(config.model_copy(update={"output_dir": str(staging)}))
+                trainer = backend.create_trainer(config.model_copy(update={"output_dir": str(staging)}))
+                if config.backend != "trl" and not isinstance(trainer, BaseTrainer):
+                    raise ValueError("A training backend must return a BaseTrainer instance.")
                 def record_device(device: str) -> None:
+                    if not isinstance(device, str) or not device.strip():
+                        raise ValueError("The backend must report a nonempty device name.")
                     if expected_device is not None and device != expected_device:
                         raise ValueError(f"Checkpoint device {expected_device} does not match {device}.")
                     manifest["device"] = device
@@ -93,13 +104,21 @@ def publish_training(config: TrainConfig) -> Path:
 
                 trainer.on_device = record_device
                 trainer.train()
+                if config.backend != "trl":
+                    if not manifest.get("device"):
+                        raise ValueError("The backend did not report its device.")
+                    is_adapter = (staging / "adapter_config.json").is_file()
+                    if is_adapter != (manifest["artifact_kind"] == "peft_adapter"):
+                        raise ValueError("The backend output does not match the declared artifact kind.")
             with stage("reload"):
                 if config.modality == "vision":
                     from .extended import verify_vision_artifact
 
                     verify_vision_artifact(staging)
                 else:
-                    engine = TransformersEngine(GenerationConfig(model=str(staging), max_new_tokens=1))
+                    strict = config.backend != "trl" and manifest["artifact_kind"] == "model"
+                    options = {"strict_weights": True} if strict else {}
+                    engine = TransformersEngine(GenerationConfig(model=str(staging), max_new_tokens=1), **options)
                     engine.generate("Hello")
                     del engine
             with stage("publish"):

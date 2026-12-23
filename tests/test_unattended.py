@@ -86,7 +86,7 @@ def test_interrupt_preserves_staging_and_reserve_releases(tmp_path, monkeypatch)
                          output_dir=str(tmp_path / "artifact"))
     trainer = Mock()
     trainer.return_value.train.side_effect = KeyboardInterrupt
-    monkeypatch.setattr(publication, "TRLTrainer", trainer)
+    monkeypatch.setattr("kettl.trainers.backends.TRLTrainer", trainer)
     with pytest.raises(KeyboardInterrupt):
         publication.publish_training(config)
     staging = next(tmp_path.glob(".artifact.*/run-manifest.json"))

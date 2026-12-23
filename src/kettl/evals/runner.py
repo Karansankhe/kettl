@@ -7,7 +7,7 @@ from typing import Any, TextIO
 from jsonschema.validators import validator_for
 
 from ..config.schemas import EvalConfig
-from ..core import BaseEvaluator
+from ..core import BaseEvaluator, BaseInferenceEngine
 from ..data_workflows import _atomic_jsonl
 from ..diagnostics import emit
 from ..limits import WorkLimitExceeded, enforce_limit
@@ -24,9 +24,10 @@ def exact_match(row: Mapping[str, Any]) -> float:
 class EvaluationRunner(BaseEvaluator):
     def __init__(
         self, config: EvalConfig, metrics: Mapping[str, Metric] | None = None,
+        prediction_engine: BaseInferenceEngine | None = None,
     ) -> None:
         self.config = config
-        self.prediction_engine = (
+        self.prediction_engine = prediction_engine if prediction_engine is not None else (
             TransformersEngine(config.prediction_model) if config.prediction_model else None
         )
         self.criteria_scorer = None

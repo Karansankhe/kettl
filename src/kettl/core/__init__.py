@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 
 
 class BaseTrainer(ABC):
+    on_device: Callable[[str], None] | None = None
+
     @abstractmethod
     def train(self) -> None:
         """Train and save the resulting model or adapter."""

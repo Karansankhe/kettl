@@ -68,6 +68,7 @@ The client appends `/chat/completions`.
 | Key | Meaning |
 | --- | --- |
 | `model`, `dataset` | Starting checkpoint and local JSON/JSONL file or Hugging Face dataset ID |
+| `backend` | `trl` by default. Select `unsloth`, `mlx`, or an installed [training backend](../training-backends.md) |
 | `method` | `sft`, `dpo`, `grpo`, `distill`, or `pretrain` |
 | `adapter` | `none` for full training, `lora`, or `qlora` with CUDA |
 | `modality` | `text` or `vision`. Vision supports full-model SFT |

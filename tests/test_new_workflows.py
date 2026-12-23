@@ -50,6 +50,7 @@ def test_advanced_training_adapters(monkeypatch, method, modality, trainer_name)
 
 
 def test_distillation_uses_teacher_responses(monkeypatch):
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(set_seed=Mock()))
     engine = Mock()
     engine.generate.return_value = "teacher answer"
     monkeypatch.setattr(extended, "TransformersEngine", Mock(return_value=engine))
