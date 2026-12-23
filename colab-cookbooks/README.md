@@ -1,6 +1,6 @@
 # Kettl Colab cookbooks
 
-These notebooks install `kettl==1.0.0rc4` from PyPI and target a single
+These notebooks install `kettl==1.0.0rc5` from PyPI and target a single
 NVIDIA T4. Each compares a classical CPU baseline with zero-shot and
 LoRA-tuned Kettl inference on the same held-out requests.
 

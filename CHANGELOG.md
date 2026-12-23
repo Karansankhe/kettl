@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.0rc5
+
+- Add weight patch workflows, comparison, and CLI commands (`docs/weight-patches.md`, `configs/patch.yaml`, `configs/weight-patch/`).
+- Add checkpoint export and structured evaluation report helpers for artifact validation and release gates.
+- Declare `safetensors>=0.4.3,<1` as a direct dependency.
+- Extend GGUF smoke test coverage.
+
 ## 1.0.0rc4
 
 - Add distributed training launchers for DDP, FSDP, DeepSpeed, and multi-node runs (`docs/distributed-training.md`, `configs/launch-*.yaml`).
