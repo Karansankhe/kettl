@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.0rc3
+
+- Add artifact export and validation workflows (`configs/export.yaml`, `configs/validate-artifacts.yaml`, `docs/artifact-validation.md`).
+- Add evaluation release gates and failure-driven data improvement (`configs/check.yaml`, `configs/improve.yaml`, `docs/release-gates.md`, `docs/failure-driven-data.md`).
+- Add multi-backend training adapters for MLX and Unsloth (`configs/train-mlx.yaml`, `configs/train-unsloth.yaml`, `docs/training-backends.md`).
+- Add GGUF inference support and dedicated workflow CLI commands.
+- Add configurable FP16/float32 training precision, inference dtype, and full-epoch support for the Banking77 Colab benchmark notebook.
+
 ## 1.0.0rc2
 
 - Add text pre-training from a checkpoint or random initialization.

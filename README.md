@@ -14,7 +14,7 @@ Start with the [kettl operator playbook](https://github.com/Karansankhe/kettl/bl
 Requires Python 3.10 or newer.
 
 ```sh
-python -m pip install kettl==1.0.0rc2   # current release candidate on PyPI
+python -m pip install kettl==1.0.0rc3   # current release candidate on PyPI
 kettl --version
 kettl init quickstart
 cd quickstart

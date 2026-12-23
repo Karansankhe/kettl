@@ -1,6 +1,6 @@
 [project]
 name = "kettl"
-version = "1.0.0rc2"
+version = "1.0.0rc3"
 description = "YAML-driven local LLM training, inference, synthesis, and evaluation"
 readme = "README.md"
 license = "Apache-2.0"
