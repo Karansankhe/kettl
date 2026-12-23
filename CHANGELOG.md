@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.0rc4
+
+- Add distributed training launchers for DDP, FSDP, DeepSpeed, and multi-node runs (`docs/distributed-training.md`, `configs/launch-*.yaml`).
+- Add curated model recipe catalog for Pythia, Qwen2.5, SmolLM2, SmolVLM, and TinyLlama (`docs/model-recipes.md`, `configs/recipes/`).
+- Add served-endpoint validation/gates and GGUF serving with smoke-test CI (`configs/check-served.yaml`, `configs/validate-served.yaml`, `configs/serve-gguf.yaml`, `.github/workflows/gguf-smoke.yml`).
+- Refactor artifact inspection/validation and split endpoint and training-data config schemas.
+
 ## 1.0.0rc3
 
 - Add artifact export and validation workflows (`configs/export.yaml`, `configs/validate-artifacts.yaml`, `docs/artifact-validation.md`).
