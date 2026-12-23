@@ -119,3 +119,28 @@ def test_cpu_lifecycle(tmp_path, monkeypatch):
     assert not (tmp_path / "interrupted").exists()
 
 
+
+    # Continued pre-training updates existing weights on raw text.
+    from safetensors.torch import load_file
+
+    corpus = tmp_path / "corpus.txt"
+    corpus.write_text("two plus two equals four.\nfour plus two.\n", encoding="utf-8")
+    run("train", method="pretrain", pretraining={"source": "checkpoint", "sequence_length": 16},
+        model=str(base), dataset=str(corpus), use_cpu=True, max_steps=1, output_dir="continued")
+    start = load_file(base / "model.safetensors")
+    end = load_file(tmp_path / "continued" / "model.safetensors")
+    assert any(not torch.equal(start[key], end[key]) for key in start)
+
+    # The scratch template intentionally has tokenizer and config, without weights.
+    template = tmp_path / "template"
+    model.config.save_pretrained(template)
+    tokenizer.save_pretrained(template)
+    assert not (template / "model.safetensors").exists()
+    run("train", method="pretrain", pretraining={"source": "scratch", "sequence_length": 16},
+        model=str(template), dataset=str(corpus), use_cpu=True, max_steps=1, output_dir="scratch")
+    for name in ("continued", "scratch"):
+        artifact = tmp_path / name
+        assert (artifact / "model.safetensors").is_file()
+        manifest = json.loads((artifact / "run-manifest.json").read_text())
+        assert manifest["status"] == "completed"
+        assert manifest["reload_check"] == "passed"

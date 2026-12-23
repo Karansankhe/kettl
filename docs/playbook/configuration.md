@@ -67,7 +67,7 @@ The client appends `/chat/completions`.
 | Key | Meaning |
 | --- | --- |
 | `model`, `dataset` | Starting checkpoint and local JSON/JSONL file or Hugging Face dataset ID |
-| `method` | `sft`, `dpo`, `grpo`, or `distill` |
+| `method` | `sft`, `dpo`, `grpo`, `distill`, or `pretrain` |
 | `adapter` | `none` for full training, `lora`, or `qlora` with CUDA |
 | `modality` | `text` or `vision`. Vision supports full-model SFT |
 | `use_cpu` | Select CPU training explicitly. QLoRA requires CUDA |
@@ -77,6 +77,7 @@ The client appends `/chat/completions`.
 | `save_steps`, `resume_from`, `output_dir` | Checkpoint interval, optional compatible checkpoint, and fresh publication directory |
 | `dpo_beta` | DPO regularization strength |
 | `grpo_generations`, `grpo_max_completion_length` | Number of candidates per GRPO group and candidate token cap |
+| `pretraining` | Required for `method: pretrain`. Set `source` to `checkpoint` or `scratch`, and use `sequence_length` as a per-document token cap. |
 | `teacher` | Required for `method: distill`. A generation mapping for the teacher model |
 
 ## Sample rows by task

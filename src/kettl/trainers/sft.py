@@ -67,10 +67,13 @@ class TRLTrainer(BaseTrainer):
             # Datasets interprets braces in cached paths as format fields on repeated maps.
             dataset_options["keep_in_memory"] = True
         path = Path(config.dataset)
-        if path.suffix.lower() in {".json", ".jsonl"}:
+        if path.suffix.lower() in {".json", ".jsonl"} or (
+            config.method == "pretrain" and path.suffix.lower() == ".txt"
+        ):
             if not path.is_file():
                 raise FileNotFoundError(f"Training dataset not found: {path}")
-            dataset = load_dataset("json", data_files=str(path), split="train", **dataset_options)
+            loader = "text" if path.suffix.lower() == ".txt" else "json"
+            dataset = load_dataset(loader, data_files=str(path), split="train", **dataset_options)
         else:
             if config.dataset_revision:
                 dataset_options["revision"] = config.dataset_revision
@@ -97,6 +100,11 @@ class TRLTrainer(BaseTrainer):
             from .extended import distill_responses
 
             dataset = distill_responses(config, dataset)
+        elif config.pretraining is not None:
+            from .pretraining import raw_text_dataset
+
+            dataset = raw_text_dataset(dataset)
+            options.update(max_length=config.pretraining.sequence_length, completion_only_loss=False)
         elif config.modality == "vision":
             from .extended import prepare_vision_dataset
 
@@ -104,7 +112,11 @@ class TRLTrainer(BaseTrainer):
             options.update(max_length=None, remove_unused_columns=False)
 
         model = config.model
-        if config.model_revision is not None:
+        if config.pretraining is not None and config.pretraining.source == "scratch":
+            from .pretraining import initialize_from_scratch
+
+            model, trainer_options["processing_class"] = initialize_from_scratch(config)
+        elif config.model_revision is not None:
             from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer
 
             if config.modality == "vision":
@@ -151,4 +163,3 @@ class SFTTrainer(TRLTrainer):
         if config.method != "sft":
             raise ValueError("SFTTrainer requires method=sft.")
         super().__init__(config)
-

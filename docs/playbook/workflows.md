@@ -105,6 +105,8 @@ when every command works. For a known offline score of `0.5`, run
 | Vision-language SFT | `kettl train -c configs/vision-sft.yaml` | Vision extra, image paths, messages, and a compatible full image-text model |
 | GRPO | `kettl train -c configs/grpo.yaml` | Plain-text prompts and references for exact-match reward |
 | Response distillation | `kettl train -c configs/distill.yaml` | Prompts and teacher checkpoint. The teacher's generated responses become student SFT targets |
+| Continued pre-training | `kettl train -c configs/pretrain-continued.yaml` | Raw text corpus and an existing checkpoint |
+| Pre-training from scratch | `kettl train -c configs/pretrain-scratch.yaml` | Raw text corpus, architecture config, and tokenizer |
 | Bounded training | `kettl --events train -c configs/train-unattended.yaml` | Explicit seed, record limit, optimizer step cap, and checkpoint save frequency |
 
 ## 3. Choose an evaluation or data recipe

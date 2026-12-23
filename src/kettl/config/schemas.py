@@ -8,6 +8,11 @@ from .base import Config, GenerationConfig
 from .workflows import BenchmarkConfig, CurateConfig, ToolSynthConfig
 
 
+class PretrainingConfig(Config):
+    source: Literal["checkpoint", "scratch"] = "checkpoint"
+    sequence_length: int = Field(default=512, ge=2)
+
+
 class TrainConfig(Config):
     task: Literal["train"]
     model: str
@@ -19,11 +24,12 @@ class TrainConfig(Config):
     max_steps: PositiveInt | None = None
     save_steps: PositiveInt | None = None
     resume_from: str | None = None
-    method: Literal["sft", "dpo", "grpo", "distill"] = "sft"
+    method: Literal["sft", "dpo", "grpo", "distill", "pretrain"] = "sft"
     adapter: Literal["none", "lora", "qlora"] = "none"
     use_cpu: bool = False
     modality: Literal["text", "vision"] = "text"
     teacher: GenerationConfig | None = None
+    pretraining: PretrainingConfig | None = None
     grpo_generations: int = Field(default=2, ge=2)
     grpo_max_completion_length: PositiveInt = 64
     dpo_beta: PositiveFloat = 0.1
@@ -35,6 +41,10 @@ class TrainConfig(Config):
 
     @model_validator(mode="after")
     def validate_device(self) -> "TrainConfig":
+        if (self.method == "pretrain") != (self.pretraining is not None):
+            raise ValueError("A pretraining block is required exactly when method is pretrain.")
+        if self.pretraining and self.pretraining.source == "scratch" and self.adapter != "none":
+            raise ValueError("Pre-training from scratch requires adapter: none.")
         if (self.method == "distill") != (self.teacher is not None):
             raise ValueError("A teacher is required exactly when method is distill.")
         if self.modality == "vision" and (self.method != "sft" or self.adapter != "none"):

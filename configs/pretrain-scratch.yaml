@@ -1,0 +1,11 @@
+task: train
+method: pretrain
+pretraining:
+  source: scratch
+  sequence_length: 64
+model: hf-internal-testing/tiny-random-LlamaForCausalLM
+dataset: configs/tiny-pretrain.jsonl
+use_cpu: true
+max_steps: 2
+save_steps: 1
+output_dir: outputs/pretrain-scratch

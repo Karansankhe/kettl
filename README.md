@@ -53,6 +53,8 @@ Python applications can validate a task config with
 `from kettl import load_config`. The previous `mycli` command
 continues to work as an alias.
 
+[Text pre-training guide](docs/pretraining.md) covers continuing from a checkpoint or training a randomly initialized model on raw text.
+
 ## Colab cookbooks
 
 Run end-to-end Kettl recipes on a free Colab T4 GPU (zero-shot vs. LoRA SFT vs. TF-IDF baseline). See the [Colab cookbooks guide](https://github.com/Karansankhe/kettl/blob/main/colab-cookbooks/README.md) for protocol details and CPU references.

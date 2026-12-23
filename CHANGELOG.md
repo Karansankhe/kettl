@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add text pre-training from a checkpoint or random initialization.
+
 ## 1.0.0rc1
 
 - Add vision SFT, GRPO, response distillation, benchmark integration, judge agreement, tool-use synthesis, and JSONL curation.
@@ -17,5 +19,3 @@
 - Support LoRA, CUDA QLoRA, and local model judges.
 - Publish verified training artifacts with run manifests.
 - Provide an offline CPU lifecycle test.
-
-

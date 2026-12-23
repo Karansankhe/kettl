@@ -51,13 +51,16 @@ def publish_training(config: TrainConfig) -> Path:
             config = pin_training_inputs(config)
             resolved = _redact_locations(config.model_dump(mode="json"))
             dependency_versions = _dependencies()
+            compatibility = {k: v for k, v in resolved.items() if k not in {"output_dir", "resume_from"}}
+            if config.pretraining is None:
+                compatibility.pop("pretraining")
             manifest = {
                 "schema_version": 2,
                 "run_id": identifier,
                 "status": "running",
                 "started_at": _timestamp(),
                 "config": resolved,
-                "compatibility": {k: v for k, v in resolved.items() if k not in {"output_dir", "resume_from"}},
+                "compatibility": compatibility,
                 "dataset_sha256": fingerprint(Path(config.dataset)),
                 "local_model_digests": {
                     "model": model_fingerprint(config.model),

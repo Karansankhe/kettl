@@ -21,7 +21,7 @@ def fingerprint(path: Path) -> str | None:
 
 def _revision(identifier: str, requested: str | None, kind: str) -> str | None:
     location = Path(identifier)
-    if location.exists() or (kind == "dataset" and location.suffix.lower() in {".json", ".jsonl"}):
+    if location.exists() or (kind == "dataset" and location.suffix.lower() in {".json", ".jsonl", ".txt"}):
         if requested:
             raise ValueError(f"{kind}_revision is only valid for a Hub repository.")
         if not location.exists():
