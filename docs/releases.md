@@ -5,7 +5,7 @@
 ```sh
 uv sync --locked
 uv build
-uv pip install --reinstall --no-deps dist/kettl-1.0.0rc1-py3-none-any.whl
+uv pip install --reinstall --no-deps dist/kettl-1.0.0rc2-py3-none-any.whl
 uv run --no-sync python scripts/check_installed_package.py
 ```
 

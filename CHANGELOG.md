@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+## 1.0.0rc2
+
 - Add text pre-training from a checkpoint or random initialization.
+- Update SFT, inference, provenance, publication, and config handling.
+- Organize Colab notebooks under `colab-cookbooks/` and add the `kettl_vs_direct_banking77_t4` cookbook.
+- Upgrade `uv` and `uv_build` to `0.14.0` for POSIX PAX-compliant PyPI source distributions.
+- Polish README badges/description and update repository URLs to `kettl`.
 
 ## 1.0.0rc1
 
