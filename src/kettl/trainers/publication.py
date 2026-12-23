@@ -54,6 +54,10 @@ def publish_training(config: TrainConfig) -> Path:
             compatibility = {k: v for k, v in resolved.items() if k not in {"output_dir", "resume_from"}}
             if config.pretraining is None:
                 compatibility.pop("pretraining")
+            if config.precision == "float32":
+                compatibility.pop("precision")
+            if config.teacher is not None and config.teacher.dtype == "float32":
+                compatibility["teacher"] = {k: v for k, v in resolved["teacher"].items() if k != "dtype"}
             manifest = {
                 "schema_version": 2,
                 "run_id": identifier,

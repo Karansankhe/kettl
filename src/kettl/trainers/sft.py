@@ -36,6 +36,12 @@ class TRLTrainer(BaseTrainer):
         self.on_device = None
 
     def train(self) -> None:
+        config = self.config
+        if config.precision == "fp16":
+            import torch
+
+            if not torch.cuda.is_available():
+                raise RuntimeError("FP16 mixed-precision training requires an available CUDA device.")
         try:
             import datasets
             from datasets import load_dataset
@@ -51,7 +57,6 @@ class TRLTrainer(BaseTrainer):
         except ImportError as exc:
             raise RuntimeError("Training dependencies are missing. Reinstall kettl with its dependencies.") from exc
 
-        config = self.config
         options = {}
         adapter_options = {}
         trainer_options = {}
@@ -139,6 +144,7 @@ class TRLTrainer(BaseTrainer):
             data_seed=config.seed,
             use_cpu=config.use_cpu,
             bf16=False,
+            fp16=config.precision == "fp16",
             gradient_checkpointing=config.adapter == "qlora",
             report_to="none",
             **options,

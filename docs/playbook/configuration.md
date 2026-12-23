@@ -36,6 +36,7 @@ These fields appear in inference and synthesis recipes and inside the
 | `model` | Hub model ID, local checkpoint path, or local PEFT adapter directory for local text inference |
 | `revision` | Optional checkpoint revision for Transformers. Endpoint model selection is controlled by the server |
 | `device` | `cpu` by default or `cuda` with a compatible GPU installation |
+| `dtype` | `float32` by default. Set `float16` with `device: cuda` to load local checkpoints and adapters in half precision |
 | `chat` | Apply the local tokenizer's chat template to the user prompt |
 | `max_input_chars`, `max_input_tokens` | Optional hard prompt limits. Token counting is available for local generation |
 | `max_new_tokens` | Completion token limit. Defaults to 64 |
@@ -71,6 +72,7 @@ The client appends `/chat/completions`.
 | `adapter` | `none` for full training, `lora`, or `qlora` with CUDA |
 | `modality` | `text` or `vision`. Vision supports full-model SFT |
 | `use_cpu` | Select CPU training explicitly. QLoRA requires CUDA |
+| `precision` | `float32` by default. Set `fp16` to enable TRL mixed-precision training on CUDA |
 | `epochs`, `batch_size`, `learning_rate` | Training schedule, per-device batch size, and optimizer rate |
 | `max_steps`, `max_records` | Optional optimizer step cap and dataset row cap |
 | `seed`, `model_revision`, `dataset_revision` | Seed and Hub references. Training resolves remote references to immutable SHAs |
@@ -79,6 +81,12 @@ The client appends `/chat/completions`.
 | `grpo_generations`, `grpo_max_completion_length` | Number of candidates per GRPO group and candidate token cap |
 | `pretraining` | Required for `method: pretrain`. Set `source` to `checkpoint` or `scratch`, and use `sequence_length` as a per-document token cap. |
 | `teacher` | Required for `method: distill`. A generation mapping for the teacher model |
+
+For a full-epoch LoRA run, set `adapter: lora` and `epochs: 3` and omit
+`max_steps`. If supplied, `max_steps` takes precedence over the epoch count.
+Add `precision: fp16` for mixed-precision training on a T4. Set
+`device: cuda` and `dtype: float16` in a separate local inference recipe
+to evaluate the saved adapter in half precision.
 
 ## Sample rows by task
 

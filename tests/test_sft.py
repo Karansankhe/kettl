@@ -7,6 +7,8 @@ import pytest
 from typer.testing import CliRunner
 
 from kettl.cli import app
+from kettl.config.schemas import TrainConfig
+from kettl.trainers.sft import TRLTrainer
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs/train.yaml"
 
@@ -55,6 +57,29 @@ def test_tiny_cpu_training(monkeypatch, tmp_path, dry_run):
     )
     trainer.train.assert_called_once_with()
     trainer.save_model.assert_called_once_with(sft_config.call_args.kwargs["output_dir"])
+
+
+def test_fp16_training_uses_trl_mixed_precision_for_full_epochs(monkeypatch):
+    cuda_available = Mock(return_value=False)
+    args = Mock()
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(
+        cuda=SimpleNamespace(is_available=cuda_available),
+    ))
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_dataset=Mock()))
+    monkeypatch.setitem(sys.modules, "peft", SimpleNamespace(LoraConfig=Mock()))
+    monkeypatch.setitem(sys.modules, "trl", SimpleNamespace(SFTConfig=args, SFTTrainer=Mock()))
+    runner = TRLTrainer(TrainConfig(
+        task="train", model="org/base", dataset="org/data", adapter="lora",
+        epochs=3, precision="fp16",
+    ))
+    with pytest.raises(RuntimeError, match="requires an available CUDA device"):
+        runner.train()
+    args.assert_not_called()
+    cuda_available.return_value = True
+    runner.train()
+    assert args.call_args.kwargs["fp16"] is True
+    assert args.call_args.kwargs["num_train_epochs"] == 3
+    assert "max_steps" not in args.call_args.kwargs
 
 
 

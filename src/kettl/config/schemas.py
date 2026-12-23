@@ -27,6 +27,7 @@ class TrainConfig(Config):
     method: Literal["sft", "dpo", "grpo", "distill", "pretrain"] = "sft"
     adapter: Literal["none", "lora", "qlora"] = "none"
     use_cpu: bool = False
+    precision: Literal["float32", "fp16"] = "float32"
     modality: Literal["text", "vision"] = "text"
     teacher: GenerationConfig | None = None
     pretraining: PretrainingConfig | None = None
@@ -51,6 +52,8 @@ class TrainConfig(Config):
             raise ValueError("Vision training currently supports full-model SFT.")
         if self.adapter == "qlora" and self.use_cpu:
             raise ValueError("QLoRA requires CUDA. Set use_cpu to false.")
+        if self.precision == "fp16" and self.use_cpu:
+            raise ValueError("FP16 mixed-precision training requires CUDA. Set use_cpu to false.")
         return self
 
 
@@ -119,6 +122,8 @@ class InferConfig(GenerationConfig):
 
     @model_validator(mode="after")
     def validate_endpoint_limits(self) -> "InferConfig":
+        if self.endpoint is not None and self.dtype != "float32":
+            raise ValueError("Hosted inference dtype is configured on the endpoint.")
         if self.endpoint is not None and (self.max_input_tokens is not None or self.revision is not None):
             raise ValueError("Hosted inference supports max_input_chars. Model revisions are set by the endpoint.")
         return self

@@ -15,6 +15,11 @@ class TransformersEngine(BaseInferenceEngine):
 
         self.config = config
         self.torch = torch
+        model_options = {}
+        if config.dtype == "float16":
+            if not torch.cuda.is_available():
+                raise RuntimeError("Float16 generation requires an available CUDA device.")
+            model_options["dtype"] = torch.float16
         artifact = Path(config.model)
         if (artifact / "adapter_config.json").is_file():
             try:
@@ -32,12 +37,13 @@ class TransformersEngine(BaseInferenceEngine):
             tokenizer_source = config.model if (artifact / "tokenizer_config.json").is_file() else base
             tokenizer_options = base_options if tokenizer_source == base else {}
             self.tokenizer = AutoTokenizer.from_pretrained(tokenizer_source, **tokenizer_options)
-            base_model = AutoModelForCausalLM.from_pretrained(base, **base_options)
-            self.model = PeftModel.from_pretrained(base_model, config.model)
+            base_model = AutoModelForCausalLM.from_pretrained(base, **base_options, **model_options)
+            adapter_options = {"autocast_adapter_dtype": False} if model_options else {}
+            self.model = PeftModel.from_pretrained(base_model, config.model, **adapter_options)
         else:
             options = {"revision": config.revision} if config.revision is not None else {}
             self.tokenizer = AutoTokenizer.from_pretrained(config.model, **options)
-            self.model = AutoModelForCausalLM.from_pretrained(config.model, **options)
+            self.model = AutoModelForCausalLM.from_pretrained(config.model, **options, **model_options)
         self.model.to(config.device)
         self.model.eval()
 
