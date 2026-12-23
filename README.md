@@ -1,9 +1,9 @@
-# Open Stack LLM
+# kettl
 
-Open Stack is a Python library and YAML-driven CLI for local text-model
+kettl is a Python library and YAML-driven CLI for local text-model
 training, inference, evaluation, and synthetic data generation.
 
-[Open Stack operator playbook](https://github.com/Karansankhe/Open-stack/blob/main/docs/PLAYBOOK.md) covers architecture, configuration, workflows, and recovery.
+[kettl operator playbook](https://github.com/Karansankhe/Open-stack/blob/main/docs/PLAYBOOK.md) covers architecture, configuration, workflows, and recovery.
 
 ## Install and try it
 
@@ -11,11 +11,11 @@ Install the built wheel or install from this checkout using Python 3.10 or newer
 
 ```sh
 python -m pip install .
-open-stack-llm --version
-open-stack-llm init quickstart
+kettl --version
+kettl init quickstart
 cd quickstart
-open-stack-llm eval -c eval.yaml
-open-stack-llm train -c train.yaml --dry-run
+kettl eval -c eval.yaml
+kettl train -c train.yaml --dry-run
 ```
 
 If you have a wheel, pass its path to `python -m pip install` in place of
@@ -31,10 +31,10 @@ checkout and supply a compatible CUDA-enabled environment.
 
 | Task | Command inside the quickstart directory |
 | --- | --- |
-| SFT with LoRA | `open-stack-llm train -c train.yaml` |
-| Local inference | `open-stack-llm infer -c infer.yaml` |
-| Synthesis | `open-stack-llm synth -c synth.yaml` |
-| Evaluation | `open-stack-llm eval -c eval.yaml` |
+| SFT with LoRA | `kettl train -c train.yaml` |
+| Local inference | `kettl infer -c infer.yaml` |
+| Synthesis | `kettl synth -c synth.yaml` |
+| Evaluation | `kettl eval -c eval.yaml` |
 
 The tiny model in the starter recipes is for interoperability checks.
 Model commands may download weights on their first run. Choose a fresh
@@ -50,14 +50,14 @@ after a CPU reload check and records a run manifest.
 - [Contributing](https://github.com/Karansankhe/Open-stack/blob/main/CONTRIBUTING.md), [security](https://github.com/Karansankhe/Open-stack/blob/main/SECURITY.md), and [releases](https://github.com/Karansankhe/Open-stack/blob/main/docs/releases.md)
 
 Python applications can validate a task config with
-`from open_stack_llm import load_config`. The previous `mycli` command
+`from kettl import load_config`. The previous `mycli` command
 continues to work as an alias.
 
 ## Container
 
 ```sh
-docker build -t open-stack-llm .
-docker run --rm open-stack-llm --version
+docker build -t kettl .
+docker run --rm kettl --version
 ```
 
 The image targets Linux CPU workloads and runs as a non-root user. To export recipes or

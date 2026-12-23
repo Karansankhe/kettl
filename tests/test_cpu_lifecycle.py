@@ -6,7 +6,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
+from kettl.cli import app
 
 
 def test_cpu_lifecycle(tmp_path, monkeypatch):
@@ -101,8 +101,8 @@ def test_cpu_lifecycle(tmp_path, monkeypatch):
     resume_settings = dict(
         model=str(base), dataset="train.jsonl", use_cpu=True, max_steps=2, save_steps=1,
     )
-    from open_stack_llm.config.schemas import TrainConfig
-    from open_stack_llm.trainers.publication import publish_training
+    from kettl.config.schemas import TrainConfig
+    from kettl.trainers.publication import publish_training
 
     with monkeypatch.context() as patch:
         patch.setattr(SFTTrainer, "train", interrupt)

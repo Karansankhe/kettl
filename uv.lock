@@ -1072,6 +1072,65 @@ wheels = [
 ]
 
 [[package]]
+name = "kettl"
+version = "1.0.0rc1"
+source = { editable = "." }
+dependencies = [
+    { name = "datasets" },
+    { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "filelock", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "httpx" },
+    { name = "huggingface-hub" },
+    { name = "jsonschema" },
+    { name = "peft" },
+    { name = "psutil" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "transformers" },
+    { name = "trl" },
+    { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "typer", version = "0.29.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+
+[package.optional-dependencies]
+qlora = [
+    { name = "bitsandbytes" },
+]
+vision = [
+    { name = "pillow" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "bitsandbytes", marker = "extra == 'qlora'", specifier = ">=0.46.1,<0.49" },
+    { name = "datasets", specifier = ">=3,<5" },
+    { name = "filelock", specifier = ">=3,<5" },
+    { name = "httpx", specifier = ">=0.27,<1" },
+    { name = "huggingface-hub", specifier = ">=0.34,<1" },
+    { name = "jsonschema", specifier = ">=4.22,<5" },
+    { name = "peft", specifier = ">=0.17.1,<0.18" },
+    { name = "pillow", marker = "extra == 'vision'", specifier = ">=10,<13" },
+    { name = "psutil", specifier = ">=5.9,<8" },
+    { name = "pydantic", specifier = ">=2.7,<3" },
+    { name = "pyyaml", specifier = ">=6,<7" },
+    { name = "torch", specifier = ">=2.6,<3" },
+    { name = "transformers", specifier = ">=4.56.1,<4.58" },
+    { name = "trl", specifier = ">=0.23.1,<0.24" },
+    { name = "typer", specifier = ">=0.16,<1" },
+]
+provides-extras = ["generate", "train", "qlora", "vision"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8,<10" }]
+
+[[package]]
 name = "markdown-it-py"
 version = "4.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2294,65 +2353,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/49/ee/16bde09927e7ffacd50b117cd7d1dc764d145f03249fc41fdf6dfba3301f/nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:968ce72baee2a01791c7d3254000eac81f24677b0b91c62d21b449a1f309c245", size = 153463, upload-time = "2026-07-16T09:41:23.242Z" },
     { url = "https://files.pythonhosted.org/packages/52/5f/74e2d29240de30a971d59ca20f4a3c4f2720cd49752809eeb4177d385c2c/nvidia_nvtx-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1c6ae1be92fba569dd271f7b9b3056f99f5642726dc6c53d1b93ae4110c398fb", size = 154292, upload-time = "2026-07-16T09:40:53.791Z" },
 ]
-
-[[package]]
-name = "open-stack-llm"
-version = "1.0.0rc1"
-source = { editable = "." }
-dependencies = [
-    { name = "datasets" },
-    { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "filelock", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "httpx" },
-    { name = "huggingface-hub" },
-    { name = "jsonschema" },
-    { name = "peft" },
-    { name = "psutil" },
-    { name = "pydantic" },
-    { name = "pyyaml" },
-    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "transformers" },
-    { name = "trl" },
-    { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "typer", version = "0.29.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-]
-
-[package.optional-dependencies]
-qlora = [
-    { name = "bitsandbytes" },
-]
-vision = [
-    { name = "pillow" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "bitsandbytes", marker = "extra == 'qlora'", specifier = ">=0.46.1,<0.49" },
-    { name = "datasets", specifier = ">=3,<5" },
-    { name = "filelock", specifier = ">=3,<5" },
-    { name = "httpx", specifier = ">=0.27,<1" },
-    { name = "huggingface-hub", specifier = ">=0.34,<1" },
-    { name = "jsonschema", specifier = ">=4.22,<5" },
-    { name = "peft", specifier = ">=0.17.1,<0.18" },
-    { name = "pillow", marker = "extra == 'vision'", specifier = ">=10,<13" },
-    { name = "psutil", specifier = ">=5.9,<8" },
-    { name = "pydantic", specifier = ">=2.7,<3" },
-    { name = "pyyaml", specifier = ">=6,<7" },
-    { name = "torch", specifier = ">=2.6,<3" },
-    { name = "transformers", specifier = ">=4.56.1,<4.58" },
-    { name = "trl", specifier = ">=0.23.1,<0.24" },
-    { name = "typer", specifier = ">=0.16,<1" },
-]
-provides-extras = ["generate", "train", "qlora", "vision"]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8,<10" }]
 
 [[package]]
 name = "packaging"

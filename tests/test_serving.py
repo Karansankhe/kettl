@@ -7,10 +7,10 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import ChatEndpointConfig, InferConfig
-from open_stack_llm.inference import serving
-from open_stack_llm.inference.remote import ChatEndpointEngine
+from kettl.cli import app
+from kettl.config.schemas import ChatEndpointConfig, InferConfig
+from kettl.inference import serving
+from kettl.inference.remote import ChatEndpointEngine
 
 runner = CliRunner()
 
@@ -29,7 +29,7 @@ def test_hosted_chat_completion_cli(tmp_path, monkeypatch):
     post = Mock(return_value=httpx.Response(
         200, request=request, json={"choices": [{"message": {"content": "Hi"}}]},
     ))
-    monkeypatch.setattr("open_stack_llm.inference.remote.httpx.post", post)
+    monkeypatch.setattr("kettl.inference.remote.httpx.post", post)
 
     assert runner.invoke(app, ["infer", "-c", str(config), "--dry-run"]).exit_code == 0
     post.assert_not_called()
@@ -55,7 +55,7 @@ def test_disallow_unsafe_config_urls(base_url):
 
 def test_endpoint_error_does_not_expose_response_body(monkeypatch):
     request = httpx.Request("POST", "http://127.0.0.1:8000/v1/chat/completions")
-    monkeypatch.setattr("open_stack_llm.inference.remote.httpx.post", Mock(return_value=
+    monkeypatch.setattr("kettl.inference.remote.httpx.post", Mock(return_value=
         httpx.Response(401, request=request, text="secret response"),
     ))
     config = InferConfig(

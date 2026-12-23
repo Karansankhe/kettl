@@ -21,7 +21,7 @@ def _timestamp() -> str:
 def _dependencies() -> dict[str, str]:
     versions = {}
     for name in (
-        "open-stack-llm", "torch", "transformers", "trl", "peft", "datasets",
+        "kettl", "torch", "transformers", "trl", "peft", "datasets",
         "accelerate", "tokenizers", "huggingface-hub", "bitsandbytes",
     ):
         try:

@@ -5,7 +5,7 @@
 ## Recipe rules
 
 - Supply one YAML mapping and set `task` to the command you plan to run.
-  A recipe with `task: eval` runs through `open-stack-llm eval -c recipe.yaml`.
+  A recipe with `task: eval` runs through `kettl eval -c recipe.yaml`.
 - Resolve relative input and output paths from the process working directory.
   Use the repository root when running the examples under `configs/`.
 - Use native YAML types. Write `use_cpu: true` for a boolean and
@@ -19,7 +19,7 @@
 Python callers can use the same validation API:
 
 ```python
-from open_stack_llm import load_config
+from kettl import load_config
 
 settings = load_config("configs/train.yaml")
 print(settings.task)

@@ -4,12 +4,12 @@
 
 | Module | Responsibility |
 | --- | --- |
-| `open_stack_llm.config` | YAML safe-load, discriminate on task, reject unknown keys, enforce cross-field rules. |
-| `open_stack_llm.cli` | Verify command and task match, exit after dry-run validation, dispatch the backend, format output. |
-| `open_stack_llm.trainers.sft` | Select TRL SFT or DPO, load local JSON or a Hugging Face dataset, configure PEFT, train and save. |
-| `open_stack_llm.inference.local` | Load a checkpoint or adapter, place it on the requested device, tokenize and decode generated continuation tokens. |
-| `open_stack_llm.synth` | Generate prompt-completion rows and publish staged JSONL. |
-| `open_stack_llm.evals` | Read prediction rows, validate or score them, and emit an aggregate report. |
+| `kettl.config` | YAML safe-load, discriminate on task, reject unknown keys, enforce cross-field rules. |
+| `kettl.cli` | Verify command and task match, exit after dry-run validation, dispatch the backend, format output. |
+| `kettl.trainers.sft` | Select TRL SFT or DPO, load local JSON or a Hugging Face dataset, configure PEFT, train and save. |
+| `kettl.inference.local` | Load a checkpoint or adapter, place it on the requested device, tokenize and decode generated continuation tokens. |
+| `kettl.synth` | Generate prompt-completion rows and publish staged JSONL. |
+| `kettl.evals` | Read prediction rows, validate or score them, and emit an aggregate report. |
 
 ## Artifact reload
 

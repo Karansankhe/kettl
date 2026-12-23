@@ -22,11 +22,11 @@ From this repository, in an activated Python 3.10+ environment:
 
 ```sh
 python -m pip install .
-open-stack-llm --version
-open-stack-llm init quickstart
+kettl --version
+kettl init quickstart
 cd quickstart
-open-stack-llm eval -c eval.yaml
-open-stack-llm train -c train.yaml --dry-run
+kettl eval -c eval.yaml
+kettl train -c train.yaml --dry-run
 ```
 
 An installed wheel includes the same starter files. Install the wheel from
@@ -63,7 +63,7 @@ Return to the repository root with `cd ..` before using paths under
 4. Inspect the output type before passing it to the next step. SFT data,
    preference data, benchmark reports, and prediction datasets serve
    different purposes.
-5. Run `open-stack-llm --events <command> -c <file>` when you need structured
+5. Run `kettl --events <command> -c <file>` when you need structured
    stderr diagnostics. See [Operations](playbook/operations.md) for recovery.
 
 The local CPU lifecycle covers synthesis, LoRA training, checkpoint

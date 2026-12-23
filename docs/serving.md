@@ -12,8 +12,8 @@ engine. If that environment is separate, set
 `OPEN_STACK_SGLANG_PYTHON` to its Python executable.
 
 ```sh
-open-stack-llm serve -c configs/serve-vllm.yaml --dry-run
-open-stack-llm serve -c configs/serve-vllm.yaml
+kettl serve -c configs/serve-vllm.yaml --dry-run
+kettl serve -c configs/serve-vllm.yaml
 ```
 
 To launch SGLang instead, use `configs/serve-sglang.yaml`. Both sample
@@ -21,7 +21,7 @@ configs bind to 127.0.0.1:8000. Stop the foreground server with Ctrl+C.
 In another terminal, run:
 
 ```sh
-open-stack-llm infer -c configs/infer-endpoint.yaml
+kettl infer -c configs/infer-endpoint.yaml
 ```
 
 The inference model ID must match the server's advertised model name.
@@ -47,8 +47,8 @@ separate adapters. See the
 ## Managed Hugging Face deployment
 
 ```sh
-open-stack-llm deploy -c configs/deploy-hf.yaml --dry-run
-open-stack-llm deploy -c configs/deploy-hf.yaml
+kettl deploy -c configs/deploy-hf.yaml --dry-run
+kettl deploy -c configs/deploy-hf.yaml
 ```
 
 Dry run validates YAML without contacting Hugging Face. Execution submits

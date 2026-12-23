@@ -5,7 +5,7 @@
 ```sh
 uv sync --locked
 uv build
-uv pip install --reinstall --no-deps dist/open_stack_llm-1.0.0rc1-py3-none-any.whl
+uv pip install --reinstall --no-deps dist/kettl-1.0.0rc1-py3-none-any.whl
 uv run --no-sync python scripts/check_installed_package.py
 ```
 
@@ -22,8 +22,8 @@ wheel and source archive as downloadable CI artifacts.
 ## Container check
 
 ```sh
-docker build -t open-stack-llm .
-docker run --rm --entrypoint /bin/sh open-stack-llm -c "open-stack-llm init quickstart && cd quickstart && open-stack-llm eval -c eval.yaml"
+docker build -t kettl .
+docker run --rm --entrypoint /bin/sh kettl -c "kettl init quickstart && cd quickstart && kettl eval -c eval.yaml"
 ```
 
 The CI container job builds the image and runs this offline evaluation.
@@ -38,4 +38,4 @@ index requires a repository or index account authorized for the project.
 The CI workflow uploads CI artifacts. `.github/workflows/publish.yml` publishes
 matching `v*` tag builds to PyPI via Trusted Publishing (using the `pypi`
 GitHub environment) and pushes stable non-prerelease tags to
-`ghcr.io/karansankhe/open-stack-llm`.
+`ghcr.io/karansankhe/kettl`.

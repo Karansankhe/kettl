@@ -38,7 +38,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/v')
         with:
-          name: open-stack-llm-distributions
+          name: kettl-distributions
           path: |
             dist/*.whl
             dist/*.tar.gz
@@ -49,6 +49,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t open-stack-llm .
-      - run: docker run --rm --entrypoint /bin/sh open-stack-llm -c "open-stack-llm init quickstart && cd quickstart && open-stack-llm eval -c eval.yaml"
+      - run: docker build -t kettl .
+      - run: docker run --rm --entrypoint /bin/sh kettl -c "kettl init quickstart && cd quickstart && kettl eval -c eval.yaml"
 

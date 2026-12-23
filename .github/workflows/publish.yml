@@ -37,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:
-          name: open-stack-llm-release
+          name: kettl-release
           path: |
             dist/*.whl
             dist/*.tar.gz
@@ -48,8 +48,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t open-stack-llm .
-      - run: docker run --rm --entrypoint /bin/sh open-stack-llm -c "open-stack-llm init quickstart && cd quickstart && open-stack-llm eval -c eval.yaml"
+      - run: docker build -t kettl .
+      - run: docker run --rm --entrypoint /bin/sh kettl -c "kettl init quickstart && cd quickstart && kettl eval -c eval.yaml"
 
   publish-pypi:
     needs: [verify, container-check]
@@ -57,13 +57,13 @@ jobs:
     timeout-minutes: 10
     environment:
       name: pypi
-      url: https://pypi.org/p/open-stack-llm
+      url: https://pypi.org/p/kettl
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: open-stack-llm-release
+          name: kettl-release
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
 
@@ -90,7 +90,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/karansankhe/open-stack-llm
+          images: ghcr.io/karansankhe/kettl
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=latest

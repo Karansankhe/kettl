@@ -6,12 +6,12 @@ from unittest.mock import Mock
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import EvalConfig, GenerationConfig, JudgeConfig, TrainConfig
-from open_stack_llm.evals import benchmark
-from open_stack_llm.evals.runner import EvaluationRunner
-from open_stack_llm.trainers import extended
-from open_stack_llm.trainers.sft import TRLTrainer
+from kettl.cli import app
+from kettl.config.schemas import EvalConfig, GenerationConfig, JudgeConfig, TrainConfig
+from kettl.evals import benchmark
+from kettl.evals.runner import EvaluationRunner
+from kettl.trainers import extended
+from kettl.trainers.sft import TRLTrainer
 
 runner = CliRunner()
 
@@ -91,7 +91,7 @@ def test_judge_calibration_against_binary_labels(tmp_path, monkeypatch):
     )
     engine = Mock()
     engine.generate.side_effect = ["1", "1", "0", "1"]
-    monkeypatch.setattr("open_stack_llm.evals.judge.TransformersEngine", Mock(return_value=engine))
+    monkeypatch.setattr("kettl.evals.judge.TransformersEngine", Mock(return_value=engine))
     config = EvalConfig(
         task="eval", dataset=str(path), metric="llm_judge", calibrate=True,
         judge=JudgeConfig(model="tiny", criteria={"accuracy": "Correct", "detail": "Complete"}),
@@ -112,7 +112,7 @@ def test_tool_synthesis_and_curation_cli(tmp_path, monkeypatch):
     )
     engine = Mock()
     engine.generate.side_effect = ["Three.", "HI."]
-    monkeypatch.setattr("open_stack_llm.inference.local.TransformersEngine", Mock(return_value=engine))
+    monkeypatch.setattr("kettl.inference.local.TransformersEngine", Mock(return_value=engine))
     result = runner.invoke(app, ["synth-tools", "-c", str(recipe)])
     assert result.exit_code == 0, result.output
     raw = tmp_path / "raw.jsonl"

@@ -9,9 +9,9 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import TrainConfig
-from open_stack_llm.trainers import provenance, publication, recovery
+from kettl.cli import app
+from kettl.config.schemas import TrainConfig
+from kettl.trainers import provenance, publication, recovery
 
 runner = CliRunner()
 
@@ -33,7 +33,7 @@ def test_resolves_hub_refs_to_immutable_commits(monkeypatch):
 
 def test_hub_training_loads_exact_revisions(monkeypatch):
     import sys
-    from open_stack_llm.trainers.sft import TRLTrainer
+    from kettl.trainers.sft import TRLTrainer
 
     base, tokenizer, dataset_loader, factory = Mock(), Mock(), Mock(), Mock()
     monkeypatch.setitem(sys.modules, "trl", SimpleNamespace(SFTConfig=Mock(), SFTTrainer=factory))
@@ -120,7 +120,7 @@ def test_eval_reports_invalid_verdicts_separately(tmp_path, monkeypatch):
                        encoding="utf-8")
     engine = Mock()
     engine.generate.side_effect = ["ambiguous", "1"]
-    monkeypatch.setattr("open_stack_llm.evals.judge.TransformersEngine", Mock(return_value=engine))
+    monkeypatch.setattr("kettl.evals.judge.TransformersEngine", Mock(return_value=engine))
     config = tmp_path / "eval.yaml"
     config.write_text(yaml.safe_dump({
         "task": "eval", "dataset": str(dataset), "metric": "llm_judge", "error_policy": "skip",
@@ -150,11 +150,11 @@ def test_hard_row_limit_counts_failed_rows(tmp_path):
 
 
 def test_remote_prompt_limit_blocks_request(monkeypatch):
-    from open_stack_llm.config.schemas import ChatEndpointConfig, InferConfig
-    from open_stack_llm.inference.remote import ChatEndpointEngine
+    from kettl.config.schemas import ChatEndpointConfig, InferConfig
+    from kettl.inference.remote import ChatEndpointEngine
 
     post = Mock()
-    monkeypatch.setattr("open_stack_llm.inference.remote.httpx.post", post)
+    monkeypatch.setattr("kettl.inference.remote.httpx.post", post)
     config = InferConfig(
         task="infer", model="tiny", prompt="too long", max_input_chars=3,
         endpoint=ChatEndpointConfig(base_url="http://127.0.0.1:8000/v1"),
@@ -165,8 +165,8 @@ def test_remote_prompt_limit_blocks_request(monkeypatch):
 
 
 def test_synthesis_limit_preserves_existing_output(tmp_path):
-    from open_stack_llm.config.schemas import SynthConfig
-    from open_stack_llm.synth import synthesize_report
+    from kettl.config.schemas import SynthConfig
+    from kettl.synth import synthesize_report
 
     target = tmp_path / "out.jsonl"
     target.write_text("existing", encoding="utf-8")

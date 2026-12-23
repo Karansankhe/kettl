@@ -11,7 +11,7 @@ class TransformersEngine(BaseInferenceEngine):
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
         except ImportError as exc:
-            raise RuntimeError("Generation dependencies are missing. Reinstall open-stack-llm with its dependencies.") from exc
+            raise RuntimeError("Generation dependencies are missing. Reinstall kettl with its dependencies.") from exc
 
         self.config = config
         self.torch = torch
@@ -21,7 +21,7 @@ class TransformersEngine(BaseInferenceEngine):
                 from peft import PeftConfig, PeftModel
             except ImportError as exc:
                 raise RuntimeError(
-                    "PEFT is missing. Reinstall open-stack-llm with its dependencies."
+                    "PEFT is missing. Reinstall kettl with its dependencies."
                 ) from exc
 
             adapter = PeftConfig.from_pretrained(config.model)

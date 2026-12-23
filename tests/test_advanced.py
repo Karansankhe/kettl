@@ -7,9 +7,9 @@ from unittest.mock import Mock
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import JudgeConfig
-from open_stack_llm.evals.judge import LLMJudge
+from kettl.cli import app
+from kettl.config.schemas import JudgeConfig
+from kettl.evals.judge import LLMJudge
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,8 +45,8 @@ def test_training_routes(monkeypatch, tmp_path, method, adapter):
     )
     with config.open("a", encoding="utf-8") as handle:
         handle.write(f'output_dir: "{(tmp_path / "artifact").as_posix()}"\n')
-    monkeypatch.setattr("open_stack_llm.trainers.publication.pin_training_inputs", lambda config: config)
-    monkeypatch.setattr("open_stack_llm.trainers.publication.TransformersEngine", Mock())
+    monkeypatch.setattr("kettl.trainers.publication.pin_training_inputs", lambda config: config)
+    monkeypatch.setattr("kettl.trainers.publication.TransformersEngine", Mock())
     result = CliRunner().invoke(app, ["train", "-c", str(config)])
     assert result.exit_code == 0, result.output
     args = args_type.call_args.kwargs
@@ -68,7 +68,7 @@ def test_judge_cli(monkeypatch):
     engine = Mock()
     engine.generate.side_effect = ["1", "0"]
     factory = Mock(return_value=engine)
-    monkeypatch.setattr("open_stack_llm.evals.judge.TransformersEngine", factory)
+    monkeypatch.setattr("kettl.evals.judge.TransformersEngine", factory)
     result = CliRunner().invoke(app, ["eval", "-c", "configs/judge.yaml"])
     assert result.exit_code == 0, result.output
     assert json.loads(result.output) == {"count": 2, "metric": "llm_judge", "score": 0.5}

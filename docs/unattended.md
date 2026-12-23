@@ -24,8 +24,8 @@ last complete checkpoint an operator selects. A hard process termination
 cannot guarantee a checkpoint at the interruption point.
 
 ```sh
-open-stack-llm --events train -c configs/train-unattended.yaml
-open-stack-llm recover outputs/unattended
+kettl --events train -c configs/train-unattended.yaml
+kettl recover outputs/unattended
 ```
 
 Run `recover` on the training host after an unclean exit leaves a

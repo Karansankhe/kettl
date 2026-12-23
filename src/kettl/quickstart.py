@@ -4,7 +4,7 @@ from pathlib import Path
 
 def write_examples(destination: Path) -> int:
     """Copy packaged starter files without overwriting user files."""
-    resources = files("open_stack_llm").joinpath("examples")
+    resources = files("kettl").joinpath("examples")
     examples = {
         resource.name: resource.read_bytes()
         for resource in sorted(resources.iterdir(), key=lambda item: item.name)

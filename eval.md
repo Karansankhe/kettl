@@ -1,6 +1,6 @@
 # Deterministic evaluation
 
-Run `uv run open-stack-llm eval -c configs/eval.yaml` from the repository root.
+Run `uv run kettl eval -c configs/eval.yaml` from the repository root.
 The CLI prints a JSON object with the metric name, row count, and mean score.
 Dataset and schema paths are relative to the working directory.
 

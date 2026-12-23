@@ -4,8 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from open_stack_llm.config.schemas import InferConfig
-from open_stack_llm.inference.local import TransformersEngine
+from kettl.config.schemas import InferConfig
+from kettl.inference.local import TransformersEngine
 
 
 @pytest.mark.parametrize("saved_tokenizer", [True, False])

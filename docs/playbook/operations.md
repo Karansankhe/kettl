@@ -14,8 +14,8 @@
    limits, and the process for stopping the endpoint.
 
 ```sh
-open-stack-llm --events train -c configs/train-unattended.yaml --dry-run
-open-stack-llm --events train -c configs/train-unattended.yaml
+kettl --events train -c configs/train-unattended.yaml --dry-run
+kettl --events train -c configs/train-unattended.yaml
 ```
 
 ## During and after a job
@@ -45,7 +45,7 @@ held-out human-labeled set for real judge agreement measurements.
    same host after the process exits:
 
    ```sh
-   open-stack-llm --events recover outputs/unattended
+   kettl --events recover outputs/unattended
    ```
 
 2. Inspect the staging manifest and select a complete `checkpoint-N`.
@@ -66,13 +66,13 @@ for checkpoint compatibility rules and hard limits.
 ## Serving and managed endpoints
 
 Use two terminals for local serving. In the first, run
-`open-stack-llm serve -c configs/serve-vllm.yaml`. In the second, run
-`open-stack-llm infer -c configs/infer-endpoint.yaml`. Choose the SGLang
+`kettl serve -c configs/serve-vllm.yaml`. In the second, run
+`kettl infer -c configs/infer-endpoint.yaml`. Choose the SGLang
 recipe for that runtime. The sample binds to `127.0.0.1:8000`. Both
 configs must agree on the port and the server's model name.
 
 For a hosted API, configure the credential environment variable outside YAML.
-Use `open-stack-llm infer -c configs/infer-openai.yaml` after setting the
+Use `kettl infer -c configs/infer-openai.yaml` after setting the
 token and choosing an available model. For a managed service, validate
 `configs/deploy-hf.yaml` with the deploy dry run. Execution requires billing
 authorization and requests a protected endpoint for a Hub checkpoint. Check

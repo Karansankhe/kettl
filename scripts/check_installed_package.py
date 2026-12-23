@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> None:
     suffix = ".exe" if os.name == "nt" else ""
     scripts = Path(sysconfig.get_path("scripts"))
-    cli = scripts / f"open-stack-llm{suffix}"
+    cli = scripts / f"kettl{suffix}"
     alias = scripts / f"mycli{suffix}"
-    with TemporaryDirectory(prefix="open-stack-wheel-") as directory:
+    with TemporaryDirectory(prefix="kettl-wheel-") as directory:
         root = Path(directory)
         subprocess.run([cli, "--version"], cwd=root, check=True)
         subprocess.run([cli, "init", "quickstart"], cwd=root, check=True)

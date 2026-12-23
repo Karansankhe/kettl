@@ -4,10 +4,10 @@ from unittest.mock import Mock
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import EvalConfig, GenerationConfig, JudgeConfig, SynthConfig
-from open_stack_llm.evals.runner import EvaluationRunner
-from open_stack_llm.synth import synthesize_report
+from kettl.cli import app
+from kettl.config.schemas import EvalConfig, GenerationConfig, JudgeConfig, SynthConfig
+from kettl.evals.runner import EvaluationRunner
+from kettl.synth import synthesize_report
 
 runner = CliRunner()
 
@@ -22,7 +22,7 @@ def test_evaluation_generates_missing_predictions_and_skips_bad_rows(tmp_path, m
     )
     engine = Mock()
     engine.generate.return_value = "four"
-    monkeypatch.setattr("open_stack_llm.evals.runner.TransformersEngine", Mock(return_value=engine))
+    monkeypatch.setattr("kettl.evals.runner.TransformersEngine", Mock(return_value=engine))
     config = EvalConfig(
         task="eval", dataset=str(path), prediction_model=GenerationConfig(model="tiny"),
         error_policy="skip",
@@ -38,7 +38,7 @@ def test_local_judge_aggregates_criteria(tmp_path, monkeypatch):
     rows.write_text(json.dumps({"prediction": "four"}) + "\n", encoding="utf-8")
     engine = Mock()
     engine.generate.side_effect = ["1", "0"]
-    monkeypatch.setattr("open_stack_llm.evals.judge.TransformersEngine", Mock(return_value=engine))
+    monkeypatch.setattr("kettl.evals.judge.TransformersEngine", Mock(return_value=engine))
     config = EvalConfig(
         task="eval", dataset=str(rows), metric="llm_judge",
         judge=JudgeConfig(model="tiny", criteria={"accuracy": "Correct", "detail": "Detailed"}),
@@ -75,7 +75,7 @@ def test_interactive_inference_recovers_from_failed_prompt(tmp_path, monkeypatch
     engine = Mock()
     engine.generate.side_effect = [RuntimeError("bad input"), "four"]
     factory = Mock(return_value=engine)
-    monkeypatch.setattr("open_stack_llm.inference.local.TransformersEngine", factory)
+    monkeypatch.setattr("kettl.inference.local.TransformersEngine", factory)
     result = runner.invoke(app, ["infer", "--interactive", "-c", str(recipe)],
                            input="bad\nTwo plus two?\n/exit\n")
     assert result.exit_code == 0, result.output

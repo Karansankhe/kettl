@@ -7,7 +7,7 @@ without loading a dataset or model.
 
 ```powershell
 python -m pip install .
-open-stack-llm train -c configs/dpo.yaml
+kettl train -c configs/dpo.yaml
 ```
 
 The example uses a CPU and a tiny random model. DPO expects preference rows
@@ -18,7 +18,7 @@ TRL's preference regularization strength. Its default is 0.1.
 
 ```powershell
 python -m pip install ".[qlora]"
-open-stack-llm train -c configs/qlora.yaml
+kettl train -c configs/qlora.yaml
 ```
 
 Use CUDA-enabled PyTorch and a CUDA GPU. QLoRA uses bitsandbytes NF4 weights
@@ -29,7 +29,7 @@ Set `adapter: qlora` for either SFT or DPO. The sample runs SFT.
 
 ```powershell
 python -m pip install .
-open-stack-llm eval -c configs/judge.yaml
+kettl eval -c configs/judge.yaml
 ```
 
 Set `metric: llm_judge` and supply `judge.model` and `judge.rubric`.

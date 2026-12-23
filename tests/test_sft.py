@@ -6,7 +6,7 @@ from unittest.mock import Mock
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
+from kettl.cli import app
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs/train.yaml"
 
@@ -31,8 +31,8 @@ def test_tiny_cpu_training(monkeypatch, tmp_path, dry_run):
         CONFIG.read_text(encoding="utf-8") + f'\noutput_dir: "{(tmp_path / "artifact").as_posix()}"\n',
         encoding="utf-8",
     )
-    monkeypatch.setattr("open_stack_llm.trainers.publication.pin_training_inputs", lambda config: config)
-    monkeypatch.setattr("open_stack_llm.trainers.publication.TransformersEngine", Mock())
+    monkeypatch.setattr("kettl.trainers.publication.pin_training_inputs", lambda config: config)
+    monkeypatch.setattr("kettl.trainers.publication.TransformersEngine", Mock())
     args = ["train", "-c", str(config)]
     if dry_run:
         args.append("--dry-run")

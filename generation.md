@@ -1,8 +1,8 @@
 # Local inference and synthesis
 
 Install from the checkout with `python -m pip install .`, then run
-`open-stack-llm infer -c configs/infer.yaml` to print the model continuation,
-or `open-stack-llm synth -c configs/synth.yaml` to write a JSONL dataset.
+`kettl infer -c configs/infer.yaml` to print the model continuation,
+or `kettl synth -c configs/synth.yaml` to write a JSONL dataset.
 
 Set `model` to a local Transformers checkpoint folder or a Hugging Face
 model ID. An uncached model ID requires a download. The example model is

@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config import load_config
-from open_stack_llm.config.schemas import TrainConfig
+from kettl.cli import app
+from kettl.config import load_config
+from kettl.config.schemas import TrainConfig
 
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 runner = CliRunner()

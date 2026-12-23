@@ -15,7 +15,7 @@ app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
 
 def _show_version(value: bool) -> None:
     if value:
-        typer.echo(version("open-stack-llm"))
+        typer.echo(version("kettl"))
         raise typer.Exit()
 
 

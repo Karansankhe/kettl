@@ -49,7 +49,7 @@ class TRLTrainer(BaseTrainer):
             else:
                 args_type, trainer_type = trl.SFTConfig, trl.SFTTrainer
         except ImportError as exc:
-            raise RuntimeError("Training dependencies are missing. Reinstall open-stack-llm with its dependencies.") from exc
+            raise RuntimeError("Training dependencies are missing. Reinstall kettl with its dependencies.") from exc
 
         config = self.config
         options = {}

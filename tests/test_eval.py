@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import EvalConfig
-from open_stack_llm.evals.runner import EvaluationRunner
+from kettl.cli import app
+from kettl.config.schemas import EvalConfig
+from kettl.evals.runner import EvaluationRunner
 
 ROOT = Path(__file__).resolve().parents[1]
 

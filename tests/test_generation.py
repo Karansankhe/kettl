@@ -8,9 +8,9 @@ from unittest.mock import MagicMock, Mock
 import pytest
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
-from open_stack_llm.config.schemas import SynthConfig
-from open_stack_llm.synth import synthesize
+from kettl.cli import app
+from kettl.config.schemas import SynthConfig
+from kettl.synth import synthesize
 
 CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 

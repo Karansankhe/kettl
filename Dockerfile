@@ -18,5 +18,5 @@ COPY --from=build /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:${PATH}" HOME=/home/openstack
 WORKDIR /workspace
 USER openstack
-ENTRYPOINT ["open-stack-llm"]
+ENTRYPOINT ["kettl"]
 CMD ["--help"]

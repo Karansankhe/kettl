@@ -39,15 +39,15 @@ Evaluation Harness.
 
 | Component | Source | Responsibility |
 | --- | --- | --- |
-| CLI | [cli.py](../../src/open_stack_llm/cli.py) | Command dispatch, YAML dry runs, interactive inference, JSON reports, and stale-reservation recovery |
-| Config | [config loader](../../src/open_stack_llm/config/__init__.py), [schemas](../../src/open_stack_llm/config/schemas.py), [workflow schemas](../../src/open_stack_llm/config/workflows.py) | Safe YAML loading, task discrimination, defaults, and strict input validation |
-| Interfaces | [core](../../src/open_stack_llm/core/__init__.py) | Trainer, evaluator, and inference engine contracts |
-| Training | [TRL trainer](../../src/open_stack_llm/trainers/sft.py), [extended training](../../src/open_stack_llm/trainers/extended.py) | Dataset loading, TRL trainer selection, PEFT adapters, vision preprocessing, and teacher responses |
-| Publication | [publication](../../src/open_stack_llm/trainers/publication.py), [provenance](../../src/open_stack_llm/trainers/provenance.py), [recovery](../../src/open_stack_llm/trainers/recovery.py) | Input pinning, run locks and manifests, checkpoint compatibility, and publication after reload |
-| Inference | [local engine](../../src/open_stack_llm/inference/local.py), [HTTP client](../../src/open_stack_llm/inference/remote.py), [serving](../../src/open_stack_llm/inference/serving.py) | Transformers checkpoints, PEFT reload, remote Chat Completions, server launch, and managed endpoint creation |
-| Evaluation | [runner](../../src/open_stack_llm/evals/runner.py), [judge](../../src/open_stack_llm/evals/judge.py), [benchmark adapter](../../src/open_stack_llm/evals/benchmark.py) | Deterministic scoring, rubric verdicts, agreement with human labels, and benchmark execution |
-| Data | [synthesis](../../src/open_stack_llm/synth.py), [data workflows](../../src/open_stack_llm/data_workflows.py) | Prompt-completion rows, scripted tool transcripts, schema filtering, and deduplication |
-| Diagnostics | [diagnostics](../../src/open_stack_llm/diagnostics.py), [limits](../../src/open_stack_llm/limits.py) | Structured events on stderr and optional hard workload limits |
+| CLI | [cli.py](../../src/kettl/cli.py) | Command dispatch, YAML dry runs, interactive inference, JSON reports, and stale-reservation recovery |
+| Config | [config loader](../../src/kettl/config/__init__.py), [schemas](../../src/kettl/config/schemas.py), [workflow schemas](../../src/kettl/config/workflows.py) | Safe YAML loading, task discrimination, defaults, and strict input validation |
+| Interfaces | [core](../../src/kettl/core/__init__.py) | Trainer, evaluator, and inference engine contracts |
+| Training | [TRL trainer](../../src/kettl/trainers/sft.py), [extended training](../../src/kettl/trainers/extended.py) | Dataset loading, TRL trainer selection, PEFT adapters, vision preprocessing, and teacher responses |
+| Publication | [publication](../../src/kettl/trainers/publication.py), [provenance](../../src/kettl/trainers/provenance.py), [recovery](../../src/kettl/trainers/recovery.py) | Input pinning, run locks and manifests, checkpoint compatibility, and publication after reload |
+| Inference | [local engine](../../src/kettl/inference/local.py), [HTTP client](../../src/kettl/inference/remote.py), [serving](../../src/kettl/inference/serving.py) | Transformers checkpoints, PEFT reload, remote Chat Completions, server launch, and managed endpoint creation |
+| Evaluation | [runner](../../src/kettl/evals/runner.py), [judge](../../src/kettl/evals/judge.py), [benchmark adapter](../../src/kettl/evals/benchmark.py) | Deterministic scoring, rubric verdicts, agreement with human labels, and benchmark execution |
+| Data | [synthesis](../../src/kettl/synth.py), [data workflows](../../src/kettl/data_workflows.py) | Prompt-completion rows, scripted tool transcripts, schema filtering, and deduplication |
+| Diagnostics | [diagnostics](../../src/kettl/diagnostics.py), [limits](../../src/kettl/limits.py) | Structured events on stderr and optional hard workload limits |
 
 ## Training artifact lifecycle
 

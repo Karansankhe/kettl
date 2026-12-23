@@ -1,5 +1,5 @@
 [project]
-name = "open-stack-llm"
+name = "kettl"
 version = "1.0.0rc1"
 description = "YAML-driven local LLM training, inference, synthesis, and evaluation"
 readme = "README.md"
@@ -42,15 +42,15 @@ qlora = ["bitsandbytes>=0.46.1,<0.49"]
 vision = ["Pillow>=10,<13"]
 
 [project.scripts]
-open-stack-llm = "open_stack_llm.cli:app"
-mycli = "open_stack_llm.cli:app"
+kettl = "kettl.cli:app"
+mycli = "kettl.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.9,<0.10"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "open_stack_llm"
+module-name = "kettl"
 
 [dependency-groups]
 dev = ["pytest>=8,<10"]

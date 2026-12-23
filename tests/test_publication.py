@@ -4,8 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from open_stack_llm.config.schemas import TrainConfig
-from open_stack_llm.trainers import publication
+from kettl.config.schemas import TrainConfig
+from kettl.trainers import publication
 
 
 def test_publish_training(tmp_path, monkeypatch):

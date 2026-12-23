@@ -2,8 +2,8 @@ import json
 
 from typer.testing import CliRunner
 
-from open_stack_llm import load_config
-from open_stack_llm.cli import app
+from kettl import load_config
+from kettl.cli import app
 
 runner = CliRunner()
 

@@ -6,7 +6,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from open_stack_llm.cli import app
+from kettl.cli import app
 
 
 def test_vision_sft_cpu(tmp_path, monkeypatch):

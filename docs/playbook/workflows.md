@@ -15,8 +15,8 @@ directory and keep the evaluation fixture separate from the training rows.
 **Generate training rows**
 
 ```sh
-open-stack-llm synth -c configs/synth.yaml --dry-run
-open-stack-llm synth -c configs/synth.yaml
+kettl synth -c configs/synth.yaml --dry-run
+kettl synth -c configs/synth.yaml
 ```
 
 This writes `outputs/synth.jsonl`. For a more meaningful fine-tuning run,
@@ -41,7 +41,7 @@ output_dir: outputs/playbook-adapter
 ```
 
 ```sh
-open-stack-llm --events train -c configs/playbook-train.yaml
+kettl --events train -c configs/playbook-train.yaml
 ```
 
 Inspect `outputs/playbook-adapter/run-manifest.json`. A completed run has
@@ -64,7 +64,7 @@ temperature: 0.0
 ```
 
 ```sh
-open-stack-llm infer -c configs/playbook-infer.yaml
+kettl infer -c configs/playbook-infer.yaml
 ```
 
 Add `--interactive` to send independent prompts through the loaded
@@ -86,39 +86,39 @@ prediction_model:
 ```
 
 ```sh
-open-stack-llm eval -c configs/playbook-eval.yaml
+kettl eval -c configs/playbook-eval.yaml
 ```
 
 Evaluation fills the missing `prediction` from each row's prompt and prints
 a report containing `metric`, `count`, and `score`. It preserves predictions
 already present in the input rows. Random tiny weights can score zero even
 when every command works. For a known offline score of `0.5`, run
-`open-stack-llm eval -c configs/eval.yaml`.
+`kettl eval -c configs/eval.yaml`.
 
 ## 2. Choose a training recipe
 
 | Goal | Command | Data and setup |
 | --- | --- | --- |
-| SFT or LoRA | `open-stack-llm train -c configs/train.yaml` | Text or prompt-completion data |
-| Preference tuning | `open-stack-llm train -c configs/dpo.yaml` | Prompt, chosen, and rejected fields |
-| CUDA QLoRA | `open-stack-llm train -c configs/qlora.yaml` | CUDA PyTorch, bitsandbytes extra, and compatible GPU |
-| Vision-language SFT | `open-stack-llm train -c configs/vision-sft.yaml` | Vision extra, image paths, messages, and a compatible full image-text model |
-| GRPO | `open-stack-llm train -c configs/grpo.yaml` | Plain-text prompts and references for exact-match reward |
-| Response distillation | `open-stack-llm train -c configs/distill.yaml` | Prompts and teacher checkpoint. The teacher's generated responses become student SFT targets |
-| Bounded training | `open-stack-llm --events train -c configs/train-unattended.yaml` | Explicit seed, record limit, optimizer step cap, and checkpoint save frequency |
+| SFT or LoRA | `kettl train -c configs/train.yaml` | Text or prompt-completion data |
+| Preference tuning | `kettl train -c configs/dpo.yaml` | Prompt, chosen, and rejected fields |
+| CUDA QLoRA | `kettl train -c configs/qlora.yaml` | CUDA PyTorch, bitsandbytes extra, and compatible GPU |
+| Vision-language SFT | `kettl train -c configs/vision-sft.yaml` | Vision extra, image paths, messages, and a compatible full image-text model |
+| GRPO | `kettl train -c configs/grpo.yaml` | Plain-text prompts and references for exact-match reward |
+| Response distillation | `kettl train -c configs/distill.yaml` | Prompts and teacher checkpoint. The teacher's generated responses become student SFT targets |
+| Bounded training | `kettl --events train -c configs/train-unattended.yaml` | Explicit seed, record limit, optimizer step cap, and checkpoint save frequency |
 
 ## 3. Choose an evaluation or data recipe
 
 | Goal | Command | Result |
 | --- | --- | --- |
-| Score existing predictions | `open-stack-llm eval -c configs/eval.yaml` | Exact-match JSON report |
-| Generate missing predictions | `open-stack-llm eval -c configs/eval-model.yaml` | Score model continuations against references |
-| Use a binary local judge | `open-stack-llm eval -c configs/judge.yaml` | Pass/fail mean across rows |
-| Use named judge criteria | `open-stack-llm eval -c configs/judge-criteria.yaml` | Overall mean and per-criterion means |
-| Measure judge agreement | `open-stack-llm eval -c configs/judge-calibration.yaml` | Agreement against the row's binary human labels for each criterion |
-| Run an upstream benchmark | `open-stack-llm benchmark -c configs/benchmark.yaml` | LM Evaluation Harness output; example uses a two-example limit |
-| Generate tool transcripts | `open-stack-llm synth-tools -c configs/synth-tools.yaml` | Multi-turn messages, tool definitions, tool calls, and results |
-| Filter and deduplicate transcripts | `open-stack-llm curate -c configs/curate.yaml` | Curated JSONL and counts for accepted, rejected, and duplicate rows |
+| Score existing predictions | `kettl eval -c configs/eval.yaml` | Exact-match JSON report |
+| Generate missing predictions | `kettl eval -c configs/eval-model.yaml` | Score model continuations against references |
+| Use a binary local judge | `kettl eval -c configs/judge.yaml` | Pass/fail mean across rows |
+| Use named judge criteria | `kettl eval -c configs/judge-criteria.yaml` | Overall mean and per-criterion means |
+| Measure judge agreement | `kettl eval -c configs/judge-calibration.yaml` | Agreement against the row's binary human labels for each criterion |
+| Run an upstream benchmark | `kettl benchmark -c configs/benchmark.yaml` | LM Evaluation Harness output; example uses a two-example limit |
+| Generate tool transcripts | `kettl synth-tools -c configs/synth-tools.yaml` | Multi-turn messages, tool definitions, tool calls, and results |
+| Filter and deduplicate transcripts | `kettl curate -c configs/curate.yaml` | Curated JSONL and counts for accepted, rejected, and duplicate rows |
 
 Run tool synthesis before the curation sample, since that config reads
 `outputs/tool-conversations.jsonl`. The YAML chooses each local tool and its
@@ -128,12 +128,12 @@ arguments. The model writes the replies using the transcript and tool results.
 
 | Goal | Recipe command | Execution boundary |
 | --- | --- | --- |
-| One local text continuation | `open-stack-llm infer -c configs/infer.yaml` | Transformers on CPU or CUDA |
-| vLLM on loopback | `open-stack-llm serve -c configs/serve-vllm.yaml` | Starts the installed vLLM executable |
-| SGLang on loopback | `open-stack-llm serve -c configs/serve-sglang.yaml` | Runs the installed SGLang module |
-| Call the example local server | `open-stack-llm infer -c configs/infer-endpoint.yaml` | OpenAI-compatible HTTP on loopback |
-| Call a hosted provider | `open-stack-llm infer -c configs/infer-openai.yaml` | HTTPS with a bearer token read from the environment |
-| Validate a managed deployment | `open-stack-llm deploy -c configs/deploy-hf.yaml --dry-run` | Local YAML validation only |
+| One local text continuation | `kettl infer -c configs/infer.yaml` | Transformers on CPU or CUDA |
+| vLLM on loopback | `kettl serve -c configs/serve-vllm.yaml` | Starts the installed vLLM executable |
+| SGLang on loopback | `kettl serve -c configs/serve-sglang.yaml` | Runs the installed SGLang module |
+| Call the example local server | `kettl infer -c configs/infer-endpoint.yaml` | OpenAI-compatible HTTP on loopback |
+| Call a hosted provider | `kettl infer -c configs/infer-openai.yaml` | HTTPS with a bearer token read from the environment |
+| Validate a managed deployment | `kettl deploy -c configs/deploy-hf.yaml --dry-run` | Local YAML validation only |
 
 Running the deployment recipe without `--dry-run` submits creation of a
 protected Hugging Face endpoint and can incur charges. Check hardware,

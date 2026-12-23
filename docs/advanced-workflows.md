@@ -7,9 +7,9 @@ without loading model weights, opening data, or invoking an external benchmark.
 
 | Workflow | Example | Dataset |
 | --- | --- | --- |
-| Vision-language full-model SFT | `open-stack-llm train -c configs/vision-sft.yaml` | JSONL with `images` paths and conversational `messages` |
-| GRPO | `open-stack-llm train -c configs/grpo.yaml` | JSONL with nonempty string `prompt` and `reference` fields |
-| Response distillation | `open-stack-llm train -c configs/distill.yaml` | JSONL with a nonempty string `prompt` field |
+| Vision-language full-model SFT | `kettl train -c configs/vision-sft.yaml` | JSONL with `images` paths and conversational `messages` |
+| GRPO | `kettl train -c configs/grpo.yaml` | JSONL with nonempty string `prompt` and `reference` fields |
+| Response distillation | `kettl train -c configs/distill.yaml` | JSONL with a nonempty string `prompt` field |
 
 For vision training, install from the checkout with
 `python -m pip install ".[vision]"`. Use a compatible Transformers
@@ -30,8 +30,8 @@ Use LM Evaluation Harness with its Hugging Face backend installed. Put
 in its own environment. Then run:
 
 ```sh
-open-stack-llm benchmark -c configs/benchmark.yaml
-open-stack-llm eval -c configs/judge-calibration.yaml
+kettl benchmark -c configs/benchmark.yaml
+kettl eval -c configs/judge-calibration.yaml
 ```
 
 The benchmark wrapper forwards model, task names, device, batch size, and
@@ -49,8 +49,8 @@ human-labeled set to assess judge quality.
 ## Tool-use data and curation
 
 ```sh
-open-stack-llm synth-tools -c configs/synth-tools.yaml
-open-stack-llm curate -c configs/curate.yaml
+kettl synth-tools -c configs/synth-tools.yaml
+kettl curate -c configs/curate.yaml
 ```
 
 Each scripted conversation has at least two turns. Each turn executes
