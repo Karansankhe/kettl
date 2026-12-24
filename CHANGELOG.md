@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.0rc6
+
+- Make the base `kettl` install lean (YAML/CLI/evals/dry-run only) with optional extras: `generate`, `train`, `qlora`, `vision`, and `full` (`scripts/check_lean_install.py`).
+- Add Python SDK for kettl workflows and patches (`src/kettl/sdk.py`, `src/kettl/patch.py`, `tests/test_sdk.py`).
+- Add Banking77 Python SDK and Kaggle T4 DDP cookbooks (`colab-cookbooks/banking77_python_sdk.ipynb`, `colab-cookbooks/kettl_banking77_kaggle_t4_ddp.ipynb`).
+- Add release-gate example workflow, compatibility guide, and features/architecture docs.
+- Run two-rank CPU DDP verification and lean-install matrix (Python 3.10–3.12) in CI.
+
 ## 1.0.0rc5
 
 - Add weight patch workflows, comparison, and CLI commands (`docs/weight-patches.md`, `configs/patch.yaml`, `configs/weight-patch/`).
