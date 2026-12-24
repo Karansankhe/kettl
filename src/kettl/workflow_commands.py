@@ -5,6 +5,7 @@ import typer
 import yaml
 from jsonschema.exceptions import SchemaError
 
+from . import sdk
 from .config.artifacts import ExportConfig, ValidateArtifactsConfig
 from .config.distributed import LaunchConfig
 from .config.improve import ImproveConfig
@@ -15,14 +16,14 @@ Workflow = BenchmarkConfig | CurateConfig | ExportConfig | ImproveConfig | ToolS
 
 
 def run_launch(settings: LaunchConfig, path: Path, dry_run: bool, events: bool) -> None:
-    from .trainers.launch import launch_training, load_training_recipe
+    from .trainers.launch import load_training_recipe
 
     try:
         if dry_run:
             load_training_recipe(settings, path)
             typer.echo("Valid launch configuration and training recipe")
             return
-        status = launch_training(settings, path, events=events)
+        status = sdk.launch(path, events=events)
     except (OSError, ValueError, RuntimeError, yaml.YAMLError) as exc:
         raise typer.BadParameter(str(exc), param_hint="--config") from exc
     if status:
@@ -32,33 +33,20 @@ def run_launch(settings: LaunchConfig, path: Path, dry_run: bool, events: bool) 
 def run_workflow(settings: Workflow) -> None:
     try:
         if settings.task == "benchmark":
-            from .evals.benchmark import benchmark
-
-            status = benchmark(settings)
+            status = sdk.benchmark(settings)
             if status:
                 raise typer.Exit(code=status)
             return
         if settings.task == "export":
-            from .artifacts.export import export_artifact
-
-            report = export_artifact(settings)
+            report = sdk.export(settings)
         elif settings.task == "validate-artifacts":
-            from .artifacts.validate import validate_artifacts
-
-            report = validate_artifacts(settings)
+            report = sdk.validate_artifacts(settings)
         elif settings.task == "improve":
-            from .evals.improve import improve
-
-            report = improve(settings)
+            report = sdk.improve(settings)
         elif settings.task == "curate":
-            from .data_workflows import curate
-
-            report = curate(settings)
+            report = sdk.curate(settings)
         else:
-            from .data_workflows import synthesize_tools
-            from .inference.local import TransformersEngine
-
-            report = synthesize_tools(settings, TransformersEngine(settings))
+            report = sdk.synthesize_tools(settings)
     except (OSError, ValueError, RuntimeError, SchemaError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=1) from exc

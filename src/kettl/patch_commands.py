@@ -5,8 +5,9 @@ from typing import Annotated
 import typer
 import yaml
 
+from . import patch
 from .config import load_config
-from .config.patches import PatchCompareConfig, PatchConfig
+from .config.patches import PatchCompareConfig
 from .diagnostics import observe
 
 app = typer.Typer(no_args_is_help=True, help="Inspect and apply externally produced weight patches.")
@@ -21,33 +22,21 @@ def _safetensors_error():
     return SafetensorError
 
 
-def _patch_config(path: Path) -> PatchConfig:
-    settings = load_config(path)
-    if not isinstance(settings, PatchConfig):
-        raise ValueError("Expected a task: patch recipe.")
-    return settings
-
-
 @app.command()
 def fingerprint(base: Annotated[Path, typer.Argument(help="Local safetensors checkpoint directory")]) -> None:
     """Print the immutable checkpoint digest for a patch manifest."""
-    from .patches.checkpoint import checkpoint_fingerprint
-
     safetensors_error = _safetensors_error()
     try:
-        typer.echo(checkpoint_fingerprint(base))
+        typer.echo(patch.fingerprint(base))
     except (OSError, ValueError, RuntimeError, safetensors_error) as exc:
         raise typer.BadParameter(str(exc), param_hint="base") from exc
 
 
 def _run(ctx: typer.Context, path: Path, write: bool) -> None:
-    from .patches.workflow import apply_patch, inspect_patch
-
     safetensors_error = _safetensors_error()
     try:
         with observe("patch apply" if write else "patch inspect", bool(ctx.find_root().obj)):
-            config = _patch_config(path)
-            report = apply_patch(config) if write else inspect_patch(config)
+            report = patch.apply(path) if write else patch.inspect(path)
     except (OSError, ValueError, RuntimeError, yaml.YAMLError, safetensors_error) as exc:
         raise typer.BadParameter(str(exc), param_hint="--config") from exc
     typer.echo(json.dumps(report, sort_keys=True, allow_nan=False))
@@ -69,7 +58,6 @@ def apply(ctx: typer.Context, config: ConfigPath, dry_run: bool = typer.Option(F
 def compare(ctx: typer.Context, config: ConfigPath, dry_run: bool = typer.Option(False, "--dry-run")) -> None:
     """Compare served weight edits and LoRA against a shared release policy."""
     from .config.gates import CheckConfig
-    from .patches.compare import compare_patches
 
     try:
         settings = load_config(config)
@@ -82,7 +70,7 @@ def compare(ctx: typer.Context, config: ConfigPath, dry_run: bool = typer.Option
             typer.echo("Valid patch comparison and release gate configuration")
             return
         with observe("patch compare", bool(ctx.find_root().obj)):
-            report = compare_patches(settings)
+            report = patch.compare(settings)
     except (OSError, ValueError, RuntimeError, yaml.YAMLError) as exc:
         raise typer.BadParameter(str(exc), param_hint="--config") from exc
     typer.echo(json.dumps(report, sort_keys=True, allow_nan=False))
