@@ -6,9 +6,9 @@ COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src/ src/
 # Keep the package versions constrained by the project lock. Resolve only the
 # dependencies needed by the CPU wheel, without staging the Linux CUDA stack.
-RUN uv export --locked --no-dev --no-emit-project --no-hashes -o /tmp/constraints.txt \
+RUN uv export --locked --extra full --no-dev --no-emit-project --no-hashes -o /tmp/constraints.txt \
     && uv venv /opt/venv \
-    && uv pip install --python /opt/venv/bin/python --torch-backend cpu --constraints /tmp/constraints.txt . \
+    && uv pip install --python /opt/venv/bin/python --torch-backend cpu --constraints /tmp/constraints.txt ".[full]" \
     && /opt/venv/bin/python -c "import torch; assert torch.version.cuda is None and torch.version.hip is None"
 
 FROM python:3.11-slim

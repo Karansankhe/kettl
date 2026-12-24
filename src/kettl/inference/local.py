@@ -11,7 +11,7 @@ class TransformersEngine(BaseInferenceEngine):
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
         except ImportError as exc:
-            raise RuntimeError("Generation dependencies are missing. Reinstall kettl with its dependencies.") from exc
+            raise RuntimeError('Local generation requires pip install "kettl[generate]".') from exc
 
         self.config = config
         self.torch = torch
@@ -26,7 +26,7 @@ class TransformersEngine(BaseInferenceEngine):
                 from peft import PeftConfig, PeftModel
             except ImportError as exc:
                 raise RuntimeError(
-                    "PEFT is missing. Reinstall kettl with its dependencies."
+                    'Adapter inference requires pip install "kettl[generate]".'
                 ) from exc
 
             adapter = PeftConfig.from_pretrained(config.model)

@@ -17,16 +17,10 @@ dependencies = [
     "PyYAML>=6,<7",
     "typer>=0.16,<1",
     "jsonschema>=4.22,<5",
-    "datasets>=3,<5",
     "filelock>=3,<5",
     "httpx>=0.27,<1",
     "huggingface-hub>=0.34,<1",
-    "peft>=0.17.1,<0.18",
     "psutil>=5.9,<8",
-    "safetensors>=0.4.3,<1",
-    "torch>=2.6,<3",
-    "transformers>=4.56.1,<4.58",
-    "trl>=0.23.1,<0.24",
 ]
 
 [project.urls]
@@ -36,11 +30,47 @@ Issues = "https://github.com/Karansankhe/kettl/issues"
 Changelog = "https://github.com/Karansankhe/kettl/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-# Compatibility with existing install commands. These backends are now built in.
-generate = []
-train = []
-qlora = ["bitsandbytes>=0.46.1,<0.49"]
-vision = ["Pillow>=10,<13"]
+generate = [
+    "torch>=2.6,<3",
+    "transformers>=4.56.1,<4.58",
+    "peft>=0.17.1,<0.18",
+    "safetensors>=0.4.3,<1",
+]
+train = [
+    "torch>=2.6,<3",
+    "transformers>=4.56.1,<4.58",
+    "peft>=0.17.1,<0.18",
+    "safetensors>=0.4.3,<1",
+    "datasets>=3,<5",
+    "trl>=0.23.1,<0.24",
+]
+qlora = [
+    "torch>=2.6,<3",
+    "transformers>=4.56.1,<4.58",
+    "peft>=0.17.1,<0.18",
+    "safetensors>=0.4.3,<1",
+    "datasets>=3,<5",
+    "trl>=0.23.1,<0.24",
+    "bitsandbytes>=0.46.1,<0.49",
+]
+vision = [
+    "torch>=2.6,<3",
+    "transformers>=4.56.1,<4.58",
+    "peft>=0.17.1,<0.18",
+    "safetensors>=0.4.3,<1",
+    "datasets>=3,<5",
+    "trl>=0.23.1,<0.24",
+    "Pillow>=10,<13",
+]
+full = [
+    "torch>=2.6,<3",
+    "transformers>=4.56.1,<4.58",
+    "peft>=0.17.1,<0.18",
+    "safetensors>=0.4.3,<1",
+    "datasets>=3,<5",
+    "trl>=0.23.1,<0.24",
+    "Pillow>=10,<13",
+]
 
 [project.scripts]
 kettl = "kettl.cli:app"

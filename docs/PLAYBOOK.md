@@ -2,8 +2,9 @@
 
 Open Stack is a standalone Python library and YAML-driven CLI for taking a
 model or dataset through synthesis, curation, training, evaluation, inference,
-and optional serving. The standard install provides the text-model runtime.
-Vision training and CUDA QLoRA use extras. Benchmarking, optimized serving,
+and optional serving. The base install handles deterministic evaluation
+and release gates. Local generation, training, vision, and CUDA QLoRA
+use extras. Benchmarking, optimized serving,
 and managed endpoints use their respective upstream tools or services.
 
 ## Who should use this
@@ -48,7 +49,8 @@ Return to the repository root with `cd ..` before using paths under
 
 | Runtime | Required setup | Typical workloads |
 | --- | --- | --- |
-| Standard pip install | Python 3.10+ and enough disk for PyTorch and model data | Text training, local generation, evaluation, curation, and scripted tool data |
+| Base install | Python 3.10+ | Evaluation of existing predictions, release gates, and curation |
+| Generation and training extras | `python -m pip install ".[generate]"` or `python -m pip install ".[train]"` | Local model generation or text training with PyTorch |
 | Vision extra | `python -m pip install ".[vision]"` from the checkout and a compatible image-text model | Full-model vision-language SFT |
 | QLoRA extra | `python -m pip install ".[qlora]"`, CUDA PyTorch, and a supported CUDA GPU | 4-bit adapter training |
 | LM Evaluation Harness | A compatible `lm-eval` executable with its Hugging Face backend | Standard benchmark tasks |

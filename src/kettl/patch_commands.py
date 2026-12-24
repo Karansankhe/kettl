@@ -13,6 +13,14 @@ app = typer.Typer(no_args_is_help=True, help="Inspect and apply externally produ
 ConfigPath = Annotated[Path, typer.Option("--config", "-c", help="Patch YAML recipe")]
 
 
+def _safetensors_error():
+    try:
+        from safetensors import SafetensorError
+    except ImportError as exc:
+        raise typer.BadParameter('Weight patches require pip install "kettl[generate]".') from exc
+    return SafetensorError
+
+
 def _patch_config(path: Path) -> PatchConfig:
     settings = load_config(path)
     if not isinstance(settings, PatchConfig):
@@ -23,26 +31,24 @@ def _patch_config(path: Path) -> PatchConfig:
 @app.command()
 def fingerprint(base: Annotated[Path, typer.Argument(help="Local safetensors checkpoint directory")]) -> None:
     """Print the immutable checkpoint digest for a patch manifest."""
-    from safetensors import SafetensorError
-
     from .patches.checkpoint import checkpoint_fingerprint
 
+    safetensors_error = _safetensors_error()
     try:
         typer.echo(checkpoint_fingerprint(base))
-    except (OSError, ValueError, RuntimeError, SafetensorError) as exc:
+    except (OSError, ValueError, RuntimeError, safetensors_error) as exc:
         raise typer.BadParameter(str(exc), param_hint="base") from exc
 
 
 def _run(ctx: typer.Context, path: Path, write: bool) -> None:
-    from safetensors import SafetensorError
-
     from .patches.workflow import apply_patch, inspect_patch
 
+    safetensors_error = _safetensors_error()
     try:
         with observe("patch apply" if write else "patch inspect", bool(ctx.find_root().obj)):
             config = _patch_config(path)
             report = apply_patch(config) if write else inspect_patch(config)
-    except (OSError, ValueError, RuntimeError, yaml.YAMLError, SafetensorError) as exc:
+    except (OSError, ValueError, RuntimeError, yaml.YAMLError, safetensors_error) as exc:
         raise typer.BadParameter(str(exc), param_hint="--config") from exc
     typer.echo(json.dumps(report, sort_keys=True, allow_nan=False))
 

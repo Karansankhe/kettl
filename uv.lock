@@ -1076,31 +1076,64 @@ name = "kettl"
 version = "1.0.0rc5"
 source = { editable = "." }
 dependencies = [
-    { name = "datasets" },
     { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "filelock", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "httpx" },
     { name = "huggingface-hub" },
     { name = "jsonschema" },
-    { name = "peft" },
     { name = "psutil" },
     { name = "pydantic" },
     { name = "pyyaml" },
-    { name = "safetensors" },
-    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "transformers" },
-    { name = "trl" },
     { name = "typer", version = "0.29.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "typer", version = "0.29.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
 [package.optional-dependencies]
+full = [
+    { name = "datasets" },
+    { name = "peft" },
+    { name = "pillow" },
+    { name = "safetensors" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "transformers" },
+    { name = "trl" },
+]
+generate = [
+    { name = "peft" },
+    { name = "safetensors" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "transformers" },
+]
 qlora = [
     { name = "bitsandbytes" },
+    { name = "datasets" },
+    { name = "peft" },
+    { name = "safetensors" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "transformers" },
+    { name = "trl" },
+]
+train = [
+    { name = "datasets" },
+    { name = "peft" },
+    { name = "safetensors" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "transformers" },
+    { name = "trl" },
 ]
 vision = [
+    { name = "datasets" },
+    { name = "peft" },
     { name = "pillow" },
+    { name = "safetensors" },
+    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "transformers" },
+    { name = "trl" },
 ]
 
 [package.dev-dependencies]
@@ -1111,23 +1144,46 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bitsandbytes", marker = "extra == 'qlora'", specifier = ">=0.46.1,<0.49" },
-    { name = "datasets", specifier = ">=3,<5" },
+    { name = "datasets", marker = "extra == 'full'", specifier = ">=3,<5" },
+    { name = "datasets", marker = "extra == 'qlora'", specifier = ">=3,<5" },
+    { name = "datasets", marker = "extra == 'train'", specifier = ">=3,<5" },
+    { name = "datasets", marker = "extra == 'vision'", specifier = ">=3,<5" },
     { name = "filelock", specifier = ">=3,<5" },
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "huggingface-hub", specifier = ">=0.34,<1" },
     { name = "jsonschema", specifier = ">=4.22,<5" },
-    { name = "peft", specifier = ">=0.17.1,<0.18" },
+    { name = "peft", marker = "extra == 'full'", specifier = ">=0.17.1,<0.18" },
+    { name = "peft", marker = "extra == 'generate'", specifier = ">=0.17.1,<0.18" },
+    { name = "peft", marker = "extra == 'qlora'", specifier = ">=0.17.1,<0.18" },
+    { name = "peft", marker = "extra == 'train'", specifier = ">=0.17.1,<0.18" },
+    { name = "peft", marker = "extra == 'vision'", specifier = ">=0.17.1,<0.18" },
+    { name = "pillow", marker = "extra == 'full'", specifier = ">=10,<13" },
     { name = "pillow", marker = "extra == 'vision'", specifier = ">=10,<13" },
     { name = "psutil", specifier = ">=5.9,<8" },
     { name = "pydantic", specifier = ">=2.7,<3" },
     { name = "pyyaml", specifier = ">=6,<7" },
-    { name = "safetensors", specifier = ">=0.4.3,<1" },
-    { name = "torch", specifier = ">=2.6,<3" },
-    { name = "transformers", specifier = ">=4.56.1,<4.58" },
-    { name = "trl", specifier = ">=0.23.1,<0.24" },
+    { name = "safetensors", marker = "extra == 'full'", specifier = ">=0.4.3,<1" },
+    { name = "safetensors", marker = "extra == 'generate'", specifier = ">=0.4.3,<1" },
+    { name = "safetensors", marker = "extra == 'qlora'", specifier = ">=0.4.3,<1" },
+    { name = "safetensors", marker = "extra == 'train'", specifier = ">=0.4.3,<1" },
+    { name = "safetensors", marker = "extra == 'vision'", specifier = ">=0.4.3,<1" },
+    { name = "torch", marker = "extra == 'full'", specifier = ">=2.6,<3" },
+    { name = "torch", marker = "extra == 'generate'", specifier = ">=2.6,<3" },
+    { name = "torch", marker = "extra == 'qlora'", specifier = ">=2.6,<3" },
+    { name = "torch", marker = "extra == 'train'", specifier = ">=2.6,<3" },
+    { name = "torch", marker = "extra == 'vision'", specifier = ">=2.6,<3" },
+    { name = "transformers", marker = "extra == 'full'", specifier = ">=4.56.1,<4.58" },
+    { name = "transformers", marker = "extra == 'generate'", specifier = ">=4.56.1,<4.58" },
+    { name = "transformers", marker = "extra == 'qlora'", specifier = ">=4.56.1,<4.58" },
+    { name = "transformers", marker = "extra == 'train'", specifier = ">=4.56.1,<4.58" },
+    { name = "transformers", marker = "extra == 'vision'", specifier = ">=4.56.1,<4.58" },
+    { name = "trl", marker = "extra == 'full'", specifier = ">=0.23.1,<0.24" },
+    { name = "trl", marker = "extra == 'qlora'", specifier = ">=0.23.1,<0.24" },
+    { name = "trl", marker = "extra == 'train'", specifier = ">=0.23.1,<0.24" },
+    { name = "trl", marker = "extra == 'vision'", specifier = ">=0.23.1,<0.24" },
     { name = "typer", specifier = ">=0.16,<1" },
 ]
-provides-extras = ["generate", "train", "qlora", "vision"]
+provides-extras = ["generate", "train", "qlora", "vision", "full"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8,<10" }]

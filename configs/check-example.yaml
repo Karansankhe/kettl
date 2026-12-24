@@ -1,0 +1,17 @@
+task: check
+report: tests/fixtures/release-gate/candidate.json
+baseline: tests/fixtures/release-gate/baseline.json
+expected:
+  protocol: toy-heldout-v1
+match:
+  - suite
+rules:
+  - metric: quality.accuracy
+    op: min
+    limit: 0.85
+  - metric: quality.accuracy
+    op: max_drop
+    limit: 0.01
+  - metric: quality.invalid_rate
+    op: max
+    limit: 0.02

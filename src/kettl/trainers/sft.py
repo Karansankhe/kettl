@@ -40,7 +40,10 @@ class TRLTrainer(BaseTrainer):
     def train(self) -> None:
         config = self.config
         if config.precision == "fp16":
-            import torch
+            try:
+                import torch
+            except ImportError as exc:
+                raise RuntimeError('Training requires pip install "kettl[train]".') from exc
 
             if not torch.cuda.is_available():
                 raise RuntimeError("FP16 mixed-precision training requires an available CUDA device.")
@@ -57,7 +60,7 @@ class TRLTrainer(BaseTrainer):
             else:
                 args_type, trainer_type = trl.SFTConfig, trl.SFTTrainer
         except ImportError as exc:
-            raise RuntimeError("Training dependencies are missing. Reinstall kettl with its dependencies.") from exc
+            raise RuntimeError('Training requires pip install "kettl[train]".') from exc
 
         options = self.training_options.copy()
         adapter_options = {}

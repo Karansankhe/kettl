@@ -22,9 +22,16 @@ kettl eval -c eval.yaml
 kettl train -c train.yaml --dry-run
 ```
 
-Or install from this checkout (`python -m pip install .`). Optional extras:
-- Vision SFT: `python -m pip install "kettl[vision]"` (or `".[vision]"` from checkout)
-- CUDA QLoRA: `python -m pip install "kettl[qlora]"` (requires CUDA-enabled PyTorch and GPU)
+For builds from this checkout, `python -m pip install .` installs evaluation
+and release gates without the local model stack. Add the extra for your workflow.
+
+| Workload | Install from this checkout |
+| --- | --- |
+| Evaluation on existing predictions and CI release gates | `python -m pip install .` |
+| Local inference and generation | `python -m pip install ".[generate]"` |
+| Text training and distributed launch | `python -m pip install ".[train]"` |
+| Text and vision training | `python -m pip install ".[full]"` |
+| CUDA QLoRA | `python -m pip install ".[qlora]"` |
 
 The starter files bundled in the wheel work outside this repository. `eval` scores two local predictions and prints `0.5`; `train --dry-run` validates YAML with no model download.
 
@@ -41,6 +48,8 @@ Training publishes verified artifacts after a CPU reload check and records a run
 
 ## Documentation
 
+- [Install profiles and version matrix](docs/compatibility.md)
+- [Kettl features and architecture](docs/KETTL-FEATURES-AND-ARCHITECTURE.md)
 - [Operator playbook](https://github.com/Karansankhe/kettl/blob/main/docs/PLAYBOOK.md)
 - [Weight patch inspection and application](docs/weight-patches.md)
 - [Model recipe catalog](docs/model-recipes.md)
